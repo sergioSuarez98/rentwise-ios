@@ -1,0 +1,46 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Xcode
+build/
+DerivedData/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+xcuserdata/
+
+# Swift Package Manager
+.swiftpm/
+.build/
+Packages/
+
+# CocoaPods (not used, kept for safety)
+Pods/
+
+# Fastlane
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots
+fastlane/test_output
+
+# Secrets & credentials — never commit
+Secrets.xcconfig
+*.xcconfig.secrets
+GoogleService-Info.plist
+GoogleService-Info-*.plist
+*.mobileconfig
+*.p12
+*.pem
+*.cer
+
+# Firebase / CI artifacts
+*.dSYM.zip
+firebase_token*
+
+# Misc
+*.swp
+*~
+.husky/_/
