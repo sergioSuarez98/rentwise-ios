@@ -64,6 +64,48 @@
         "es" : { "stringUnit" : { "state" : "translated", "value" : "Sin preferencias configuradas" } }
       }
     },
+    "network.error.cancelled" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The request was cancelled." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "La petición fue cancelada." } }
+      }
+    },
+    "network.error.decoding" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The server response could not be processed." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "No se pudo procesar la respuesta del servidor." } }
+      }
+    },
+    "network.error.invalidBaseURL" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The base URL is not valid." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "La URL base no es válida." } }
+      }
+    },
+    "network.error.invalidURL" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The request URL could not be built." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "No se pudo construir la URL de la petición." } }
+      }
+    },
+    "network.error.server" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The server returned an error (HTTP %lld)." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "El servidor devolvió un error (HTTP %lld)." } }
+      }
+    },
+    "network.error.transport" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "A network error occurred. Check your connection." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Se produjo un error de red. Comprueba tu conexión." } }
+      }
+    },
     "score.level.excellent" : {
       "extractionState" : "manual",
       "localizations" : {

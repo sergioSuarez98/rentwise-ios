@@ -4,12 +4,7 @@ import SwiftUI
 /// system (tokens, cards, chips, score pill) with demo data.
 /// It will be replaced by the real property feed in Phase 3.
 struct DashboardView: View {
-    private let demoListings: [(price: String, score: Int)] = [
-        ("1.250 €/mes", 92),
-        ("980 €/mes", 76),
-        ("1.450 €/mes", 63),
-        ("1.100 €/mes", 45)
-    ]
+    private let demoListings = DemoContent.listings
 
     var body: some View {
         ScrollView {
@@ -20,7 +15,7 @@ struct DashboardView: View {
 
                 chipsRow
 
-                ForEach(demoListings, id: \.score) { listing in
+                ForEach(demoListings) { listing in
                     DemoPropertyCard(price: listing.price, score: listing.score)
                 }
             }
@@ -45,13 +40,13 @@ private struct DemoPropertyCard: View {
 
     var body: some View {
         HStack(spacing: RWSpacing.m) {
-            RoundedRectangle(cornerRadius: RWRadius.badge)
-                .fill(.rwSurfaceMuted)
-                .frame(width: 64, height: 64)
-                .overlay {
-                    Image(systemName: "house")
-                        .foregroundStyle(.rwTextSecondary)
-                }
+            // Icon-only placeholder: its size derives from the font, so it
+            // adapts to Dynamic Type and different device sizes.
+            Image(systemName: "house")
+                .font(.rwTitle)
+                .foregroundStyle(.rwTextSecondary)
+                .padding(RWSpacing.m)
+                .background(.rwSurfaceMuted, in: .rect(cornerRadius: RWRadius.badge))
 
             VStack(alignment: .leading, spacing: RWSpacing.xs) {
                 Text(price)

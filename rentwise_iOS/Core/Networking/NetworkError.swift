@@ -12,17 +12,23 @@ enum NetworkError: Error, LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidBaseURL:
-            "The base URL is not valid."
+            String(localized: "network.error.invalidBaseURL",
+                   defaultValue: "The base URL is not valid.")
         case .invalidURL:
-            "The request URL could not be built."
+            String(localized: "network.error.invalidURL",
+                   defaultValue: "The request URL could not be built.")
         case .transport:
-            "A network error occurred. Check your connection."
+            String(localized: "network.error.transport",
+                   defaultValue: "A network error occurred. Check your connection.")
         case .server(let statusCode):
-            "The server returned an error (HTTP \(statusCode))."
+            String(localized: "network.error.server",
+                   defaultValue: "The server returned an error (HTTP \(statusCode)).")
         case .decoding:
-            "The server response could not be processed."
+            String(localized: "network.error.decoding",
+                   defaultValue: "The server response could not be processed.")
         case .cancelled:
-            "The request was cancelled."
+            String(localized: "network.error.cancelled",
+                   defaultValue: "The request was cancelled.")
         }
     }
 }
