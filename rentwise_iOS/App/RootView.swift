@@ -3,6 +3,8 @@ import SwiftUI
 /// Root view: tab bar + per-tab NavigationStack driven by RootCoordinator.
 struct RootView: View {
     @Environment(RootCoordinator.self) private var coordinator
+    @Environment(\.searchPreferencesRepository) private var searchPreferencesRepository
+    @Environment(\.analyticsService) private var analyticsService
 
     var body: some View {
         @Bindable var coordinator = coordinator
@@ -21,7 +23,10 @@ struct RootView: View {
             .tag(RootCoordinator.Tab.favorites)
 
             NavigationStack(path: $coordinator.preferencesPath) {
-                PreferencesPlaceholderView()
+                SearchPreferencesView(
+                    repository: searchPreferencesRepository,
+                    analytics: analyticsService
+                )
             }
             .tabItem { Label("tab.preferences", systemImage: "slider.horizontal.3") }
             .tag(RootCoordinator.Tab.preferences)
@@ -37,16 +42,5 @@ private struct FavoritesPlaceholderView: View {
             message: "empty.favorites.message"
         )
         .navigationTitle("Favorites")
-    }
-}
-
-private struct PreferencesPlaceholderView: View {
-    var body: some View {
-        EmptyStateView(
-            systemImage: "slider.horizontal.3",
-            title: "empty.preferences.title",
-            message: "empty.preferences.message"
-        )
-        .navigationTitle("Preferences")
     }
 }
