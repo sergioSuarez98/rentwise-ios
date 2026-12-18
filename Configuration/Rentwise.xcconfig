@@ -1,0 +1,16 @@
+// Rentwise.xcconfig — shared project configuration.
+// Non-secret settings live here. Secrets live in Secrets.xcconfig (gitignored).
+
+#include? "Secrets.xcconfig"
+
+// MARK: - App metadata
+APP_DISPLAY_NAME = Rentwise
+APP_BUNDLE_ID = ssuarez.rentwise-iOS
+
+// MARK: - AI provider selection (company | openAI | claude | mock)
+// Never put API keys here — keys belong in Secrets.xcconfig or a secure proxy.
+AI_PROVIDER_TYPE = mock
+
+// MARK: - Analytics
+// When false, the app runs with a no-op analytics service (required for public builds).
+FIREBASE_ANALYTICS_ENABLED = NO

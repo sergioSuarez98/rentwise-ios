@@ -1,0 +1,160 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "chip.price" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Price" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Precio" } }
+      }
+    },
+    "chip.recent" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Recent" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Recientes" } }
+      }
+    },
+    "chip.score" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Score" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Score" } }
+      }
+    },
+    "dashboard.demo.meta" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Chamberí · 3 bed · 85 m²" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Chamberí · 3 hab · 85 m²" } }
+      }
+    },
+    "dashboard.subtitle" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Find the listings actually worth considering." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Encuentra los anuncios que de verdad valen la pena." } }
+      }
+    },
+    "empty.favorites.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Properties you mark as favorite will appear here." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Los anuncios que marques como favoritos aparecerán aquí." } }
+      }
+    },
+    "empty.favorites.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No favorites yet" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Aún no hay favoritos" } }
+      }
+    },
+    "empty.preferences.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Configure your search preferences to get personalized scores." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Configura tus preferencias de búsqueda para obtener scores personalizados." } }
+      }
+    },
+    "empty.preferences.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No preferences set" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Sin preferencias configuradas" } }
+      }
+    },
+    "network.error.cancelled" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The request was cancelled." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "La petición fue cancelada." } }
+      }
+    },
+    "network.error.decoding" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The server response could not be processed." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "No se pudo procesar la respuesta del servidor." } }
+      }
+    },
+    "network.error.invalidBaseURL" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The base URL is not valid." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "La URL base no es válida." } }
+      }
+    },
+    "network.error.invalidURL" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The request URL could not be built." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "No se pudo construir la URL de la petición." } }
+      }
+    },
+    "network.error.server" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The server returned an error (HTTP %lld)." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "El servidor devolvió un error (HTTP %lld)." } }
+      }
+    },
+    "network.error.transport" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "A network error occurred. Check your connection." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Se produjo un error de red. Comprueba tu conexión." } }
+      }
+    },
+    "score.level.excellent" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Excellent" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Excelente" } }
+      }
+    },
+    "score.level.fair" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Fair" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Aceptable" } }
+      }
+    },
+    "score.level.good" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Good" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Bueno" } }
+      }
+    },
+    "score.level.low" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Low" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Bajo" } }
+      }
+    },
+    "tab.dashboard" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Listings" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Anuncios" } }
+      }
+    },
+    "tab.favorites" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Favorites" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Favoritos" } }
+      }
+    },
+    "tab.preferences" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Preferences" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Preferencias" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}
