@@ -36,8 +36,4 @@ final class DashboardCoordinator {
         activeSheet = nil
         showDetail(id: id)
     }
-
-    func dismissSheet() {
-        activeSheet = nil
-    }
 }

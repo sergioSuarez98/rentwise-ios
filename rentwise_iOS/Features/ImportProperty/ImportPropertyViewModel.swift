@@ -86,13 +86,11 @@ final class ImportPropertyViewModel {
         }
     }
 
-    /// Persists the property and returns its id, or nil after recording
-    /// the validation/persistence error in `errorMessage`.
+    /// Persists the property and returns its id, or nil on failure. The
+    /// save button is disabled unless `canSave`, so this only guards
+    /// against races.
     func save() -> UUID? {
-        guard canSave else {
-            errorMessage = String(localized: "import_error_invalidURL")
-            return nil
-        }
+        guard canSave else { return nil }
         let property = Property(
             title: titleText.trimmingCharacters(in: .whitespaces),
             monthlyRent: parseRent() ?? 0,

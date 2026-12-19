@@ -18,7 +18,6 @@ struct PropertyDetailViewData: Hashable {
     let score: Int?
     let isFavorite: Bool
     let statusLabel: String
-    let statusIsInteractive: Bool
 }
 
 /// View model for the property detail screen. All mutations go through
@@ -70,14 +69,15 @@ final class PropertyDetailViewModel {
     }
 
     func toggleFavorite() {
-        guard let property = stored else { return }
+        guard var property = stored else { return }
         do {
             let newValue = try ToggleFavoriteUseCase(repository: repository).execute(property: property)
             analytics.track(AnalyticsEvent("property_favorite_toggled", parameters: [
                 "is_favorite": newValue ? "yes" : "no"
             ]))
-            stored?.isFavorite = newValue
-            viewData = Self.makeViewData(stored!)
+            property.isFavorite = newValue
+            stored = property
+            viewData = Self.makeViewData(property)
         } catch {
             RWLog.error(RWLog.app, "Failed to toggle favorite: \(error)")
             state = .failed(error.localizedDescription)
@@ -85,14 +85,15 @@ final class PropertyDetailViewModel {
     }
 
     func setStatus(_ status: PropertyStatus) {
-        guard stored != nil else { return }
+        guard var property = stored else { return }
         do {
             try UpdatePropertyStatusUseCase(repository: repository).execute(id: propertyID, status: status)
             analytics.track(AnalyticsEvent("property_status_changed", parameters: [
                 "status": status.rawValue
             ]))
-            stored?.status = status
-            viewData = Self.makeViewData(stored!)
+            property.status = status
+            stored = property
+            viewData = Self.makeViewData(property)
         } catch {
             RWLog.error(RWLog.app, "Failed to update status: \(error)")
             state = .failed(error.localizedDescription)
@@ -114,8 +115,7 @@ final class PropertyDetailViewModel {
             imageURL: property.imageURL,
             score: property.score,
             isFavorite: property.isFavorite,
-            statusLabel: localizedStatus(property.status),
-            statusIsInteractive: true
+            statusLabel: localizedStatus(property.status)
         )
     }
 
