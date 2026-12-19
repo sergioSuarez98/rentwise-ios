@@ -5,10 +5,10 @@ import Foundation
 extension PropertyType {
     var localizedName: String {
         switch self {
-        case .apartment: String(localized: "property.type.apartment", defaultValue: "Apartment")
-        case .house: String(localized: "property.type.house", defaultValue: "House")
-        case .studio: String(localized: "property.type.studio", defaultValue: "Studio")
-        case .penthouse: String(localized: "property.type.penthouse", defaultValue: "Penthouse")
+        case .apartment: String(localized: "property_type_apartment", defaultValue: "Apartment")
+        case .house: String(localized: "property_type_house", defaultValue: "House")
+        case .studio: String(localized: "property_type_studio", defaultValue: "Studio")
+        case .penthouse: String(localized: "property_type_penthouse", defaultValue: "Penthouse")
         }
     }
 }

@@ -62,7 +62,7 @@ final class ImportPropertyViewModel {
     /// surfaced inline and the user keeps editing manually.
     func analyzeURL() async {
         guard let url = validatedURL() else {
-            errorMessage = String(localized: "import.error.invalidURL")
+            errorMessage = String(localized: "import_error_invalidURL")
             return
         }
         isAnalyzing = true
@@ -79,7 +79,7 @@ final class ImportPropertyViewModel {
             imageURL = draft.imageURL
         } catch {
             RWLog.debug(RWLog.app, "URL import failed for \(url): \(error)")
-            errorMessage = String(localized: "import.fetch.failed")
+            errorMessage = String(localized: "import_fetch_failed")
         }
     }
 
@@ -87,7 +87,7 @@ final class ImportPropertyViewModel {
     /// the validation/persistence error in `errorMessage`.
     func save() -> UUID? {
         guard canSave else {
-            errorMessage = String(localized: "import.error.invalidURL")
+            errorMessage = String(localized: "import_error_invalidURL")
             return nil
         }
         let property = Property(

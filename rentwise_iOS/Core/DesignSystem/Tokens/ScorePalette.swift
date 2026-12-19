@@ -15,10 +15,10 @@ enum ScorePalette {
 
     static func label(for score: Int) -> String {
         switch score {
-        case 85...100: String(localized: "score.level.excellent")
-        case 70..<85: String(localized: "score.level.good")
-        case 50..<70: String(localized: "score.level.fair")
-        default: String(localized: "score.level.low")
+        case 85...100: String(localized: "score_level_excellent")
+        case 70..<85: String(localized: "score_level_good")
+        case 50..<70: String(localized: "score_level_fair")
+        default: String(localized: "score_level_low")
         }
     }
 }

@@ -57,7 +57,7 @@ final class PropertyDetailViewModel {
         state = .loading
         do {
             guard let property = try FetchPropertyUseCase(repository: repository).execute(id: propertyID) else {
-                state = .failed(String(localized: "property.detail.notFound"))
+                state = .failed(String(localized: "property_detail_notFound"))
                 return
             }
             stored = property
@@ -106,7 +106,7 @@ final class PropertyDetailViewModel {
             title: property.title,
             priceText: property.monthlyRent
                 .formatted(.currency(code: "EUR").precision(.fractionLength(0)))
-                + String(localized: "card.price.perMonth"),
+                + String(localized: "card_price_perMonth"),
             locationText: property.locationDescription,
             characteristics: characteristics(for: property),
             notes: property.notes?.isEmpty == false ? property.notes : nil,
@@ -121,66 +121,66 @@ final class PropertyDetailViewModel {
 
     private static func characteristics(for property: Property) -> [PropertyDetailViewData.Characteristic] {
         var rows: [PropertyDetailViewData.Characteristic] = [
-            .init(label: String(localized: "property.detail.type"), value: property.propertyType.localizedName)
+            .init(label: String(localized: "property_detail_type"), value: property.propertyType.localizedName)
         ]
         if let bedrooms = property.bedrooms {
             rows.append(.init(
-                label: String(localized: "property.detail.bedrooms"),
+                label: String(localized: "property_detail_bedrooms"),
                 value: String(bedrooms)
             ))
         }
         if let bathrooms = property.bathrooms {
             rows.append(.init(
-                label: String(localized: "property.detail.bathrooms"),
+                label: String(localized: "property_detail_bathrooms"),
                 value: String(bathrooms)
             ))
         }
         if let surface = property.surfaceArea {
             rows.append(.init(
-                label: String(localized: "property.detail.surface"),
+                label: String(localized: "property_detail_surface"),
                 value: surface.formatted(.number.precision(.fractionLength(0))) + " m²"
             ))
         }
         rows.append(.init(
-            label: String(localized: "preferences.field.garage"),
-            value: property.hasGarage ? String(localized: "common.yes") : String(localized: "common.no")
+            label: String(localized: "preferences_field_garage"),
+            value: property.hasGarage ? String(localized: "common_yes") : String(localized: "common_no")
         ))
         rows.append(.init(
-            label: String(localized: "preferences.field.airConditioning"),
-            value: property.hasAirConditioning ? String(localized: "common.yes") : String(localized: "common.no")
+            label: String(localized: "preferences_field_airConditioning"),
+            value: property.hasAirConditioning ? String(localized: "common_yes") : String(localized: "common_no")
         ))
         rows.append(.init(
-            label: String(localized: "preferences.field.terrace"),
-            value: property.hasTerrace ? String(localized: "common.yes") : String(localized: "common.no")
+            label: String(localized: "preferences_field_terrace"),
+            value: property.hasTerrace ? String(localized: "common_yes") : String(localized: "common_no")
         ))
         rows.append(.init(
-            label: String(localized: "preferences.field.pets"),
+            label: String(localized: "preferences_field_pets"),
             value: localizedPets(property.allowsPets)
         ))
         rows.append(.init(
-            label: String(localized: "preferences.field.longTerm"),
-            value: property.isLongTermRental ? String(localized: "common.yes") : String(localized: "common.no")
+            label: String(localized: "preferences_field_longTerm"),
+            value: property.isLongTermRental ? String(localized: "common_yes") : String(localized: "common_no")
         ))
         return rows
     }
 
     private static func localizedPets(_ allowsPets: Bool?) -> String {
         switch allowsPets {
-        case .some(true): String(localized: "property.pets.allowed")
-        case .some(false): String(localized: "property.pets.notAllowed")
-        case .none: String(localized: "property.pets.unknown")
+        case .some(true): String(localized: "property_pets_allowed")
+        case .some(false): String(localized: "property_pets_notAllowed")
+        case .none: String(localized: "property_pets_unknown")
         }
     }
 
     static func localizedStatus(_ status: PropertyStatus) -> String {
         switch status {
-        case .new: String(localized: "property.status.new")
-        case .interesting: String(localized: "property.status.interesting")
-        case .contacted: String(localized: "property.status.contacted")
-        case .visitScheduled: String(localized: "property.status.visitScheduled")
-        case .visited: String(localized: "property.status.visited")
-        case .rejected: String(localized: "property.status.rejected")
-        case .rented: String(localized: "property.status.rented")
+        case .new: String(localized: "property_status_new")
+        case .interesting: String(localized: "property_status_interesting")
+        case .contacted: String(localized: "property_status_contacted")
+        case .visitScheduled: String(localized: "property_status_visitScheduled")
+        case .visited: String(localized: "property_status_visited")
+        case .rejected: String(localized: "property_status_rejected")
+        case .rented: String(localized: "property_status_rented")
         }
     }
 }

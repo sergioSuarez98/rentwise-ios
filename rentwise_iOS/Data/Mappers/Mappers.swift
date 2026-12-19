@@ -158,10 +158,10 @@ enum PersistenceError: Error, LocalizedError {
     var errorDescription: String? {
         switch self {
         case .corruptedData(let detail):
-            String(localized: "persistence.error.corrupted",
+            String(localized: "persistence_error_corrupted",
                    defaultValue: "Stored data is corrupted (\(detail)).")
         case .propertyNotFound(let id):
-            String(localized: "persistence.error.notFound",
+            String(localized: "persistence_error_notFound",
                    defaultValue: "Property not found (\(id.uuidString)).")
         }
     }

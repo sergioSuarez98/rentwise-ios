@@ -22,16 +22,16 @@ struct SearchPreferencesView: View {
             niceToHaveSection
             notesSection
         }
-        .navigationTitle("screen.preferences.title")
+        .navigationTitle("screen_preferences_title")
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("preferences.save") {
+                Button("preferences_save") {
                     viewModel.save()
                 }
             }
         }
-        .alert("preferences.saved.title", isPresented: $showsSavedConfirmation) {
-            Button("common.ok", role: .cancel) {}
+        .alert("preferences_saved_title", isPresented: $showsSavedConfirmation) {
+            Button("common_ok", role: .cancel) {}
         }
         .task {
             viewModel.loadInitialValues()
@@ -46,26 +46,26 @@ struct SearchPreferencesView: View {
     // MARK: Sections
 
     private var locationSection: some View {
-        Section("preferences.section.location") {
-            TextField("preferences.field.city", text: $viewModel.city)
-            TextField("preferences.field.districts", text: $viewModel.districtsText)
+        Section("preferences_section_location") {
+            TextField("preferences_field_city", text: $viewModel.city)
+            TextField("preferences_field_districts", text: $viewModel.districtsText)
         }
     }
 
     private var budgetAndSizeSection: some View {
-        Section("preferences.section.budget") {
-            TextField("preferences.field.maxRent", text: $viewModel.maxMonthlyRentText)
+        Section("preferences_section_budget") {
+            TextField("preferences_field_maxRent", text: $viewModel.maxMonthlyRentText)
                 .keyboardType(.decimalPad)
             Stepper(value: $viewModel.minBedrooms, in: 0...5) {
-                Text("preferences.field.minBedrooms \(viewModel.minBedrooms)")
+                Text("preferences_field_minBedrooms \(viewModel.minBedrooms)")
             }
-            TextField("preferences.field.minSurface", text: $viewModel.minSurfaceAreaText)
+            TextField("preferences_field_minSurface", text: $viewModel.minSurfaceAreaText)
                 .keyboardType(.decimalPad)
         }
     }
 
     private var propertyTypeSection: some View {
-        Section("preferences.section.type") {
+        Section("preferences_section_type") {
             ForEach(PropertyType.allCases, id: \.self) { type in
                 Button {
                     if viewModel.selectedPropertyTypes.contains(type) {
@@ -90,30 +90,30 @@ struct SearchPreferencesView: View {
 
     private var mandatorySection: some View {
         Section {
-            Toggle("preferences.field.garage", isOn: $viewModel.requiresGarage)
-            Toggle("preferences.field.airConditioning", isOn: $viewModel.requiresAirConditioning)
-            Picker("preferences.field.pets", selection: $viewModel.petsSelection) {
-                Text("preferences.pets.indifferent").tag(SearchPreferencesViewModel.PetsSelection.indifferent)
-                Text("preferences.pets.required").tag(SearchPreferencesViewModel.PetsSelection.required)
-                Text("preferences.pets.notRequired").tag(SearchPreferencesViewModel.PetsSelection.notRequired)
+            Toggle("preferences_field_garage", isOn: $viewModel.requiresGarage)
+            Toggle("preferences_field_airConditioning", isOn: $viewModel.requiresAirConditioning)
+            Picker("preferences_field_pets", selection: $viewModel.petsSelection) {
+                Text("preferences_pets_indifferent").tag(SearchPreferencesViewModel.PetsSelection.indifferent)
+                Text("preferences_pets_required").tag(SearchPreferencesViewModel.PetsSelection.required)
+                Text("preferences_pets_notRequired").tag(SearchPreferencesViewModel.PetsSelection.notRequired)
             }
         } header: {
-            Text("preferences.section.mandatory")
+            Text("preferences_section_mandatory")
         } footer: {
-            Text("preferences.section.mandatory.footer")
+            Text("preferences_section_mandatory_footer")
         }
     }
 
     private var niceToHaveSection: some View {
-        Section("preferences.section.niceToHave") {
-            Toggle("preferences.field.terrace", isOn: $viewModel.prefersTerrace)
-            Toggle("preferences.field.longTerm", isOn: $viewModel.prefersLongTerm)
+        Section("preferences_section_niceToHave") {
+            Toggle("preferences_field_terrace", isOn: $viewModel.prefersTerrace)
+            Toggle("preferences_field_longTerm", isOn: $viewModel.prefersLongTerm)
         }
     }
 
     private var notesSection: some View {
-        Section("preferences.section.notes") {
-            TextField("preferences.field.notes", text: $viewModel.additionalRequirements, axis: .vertical)
+        Section("preferences_section_notes") {
+            TextField("preferences_field_notes", text: $viewModel.additionalRequirements, axis: .vertical)
                 .lineLimit(3...6)
         }
     }

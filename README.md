@@ -40,7 +40,7 @@ Rollout: Phase 3 introduces `DashboardCoordinator`; Favorites gets one when its 
 
 ## Conventions
 
-- **No hardcoded user-facing strings, colors or secrets.** All strings live in `Localizable.xcstrings` (EN/ES), design tokens in `Core/DesignSystem/`, configuration in `Configuration/Rentwise.xcconfig` (secrets stay out of the repo via `Secrets.xcconfig`, gitignored).
+- **No hardcoded user-facing strings, colors or secrets.** All strings live in `Localizable.xcstrings` (EN/ES) with snake_case keys separated by underscores (`import_title`, `property_status_new` — never dots), design tokens in `Core/DesignSystem/`, configuration in `Configuration/Rentwise.xcconfig` (secrets stay out of the repo via `Secrets.xcconfig`, gitignored).
 - **All mocks/test doubles are centralized in `Support/Mocks/`** — never scattered through Core or feature folders.
 - **MVVM**: ViewModels hold explicit state (including effect state like `SaveState`), load data from `.task`/intent methods — never in `init` (SwiftData fetches during view construction trap on iOS).
 - **Mappers fail loudly**: unknown raw values from persistence throw instead of silently coercing.

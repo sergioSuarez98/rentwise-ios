@@ -16,16 +16,16 @@ struct ImportPropertyView: View {
     var body: some View {
         NavigationStack {
             form
-                .navigationTitle("import.title")
+                .navigationTitle("import_title")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("common.cancel") {
+                        Button("common_cancel") {
                             dismiss()
                         }
                     }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("import.save") {
+                        Button("import_save") {
                             if let propertyID = viewModel?.save() {
                                 onComplete(propertyID)
                             }
@@ -51,8 +51,8 @@ struct ImportPropertyView: View {
             @Bindable var viewModel = viewModel
 
             Form {
-                Section("import.section.url") {
-                    TextField("import.url.label", text: $viewModel.urlText, axis: .vertical)
+                Section("import_section_url") {
+                    TextField("import_url_label", text: $viewModel.urlText, axis: .vertical)
                         .keyboardType(.URL)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
@@ -78,7 +78,7 @@ struct ImportPropertyView: View {
                         if viewModel.isAnalyzing {
                             ProgressView()
                         } else {
-                            Text("import.analyze")
+                            Text("import_analyze")
                         }
                     }
                     .disabled(viewModel.isAnalyzing || viewModel.urlText.isEmpty)
@@ -89,15 +89,15 @@ struct ImportPropertyView: View {
                     }
                 }
 
-                Section("import.section.details") {
-                    TextField("import.field.title", text: $viewModel.titleText)
-                    TextField("import.field.city", text: $viewModel.cityText)
-                    TextField("import.field.rent", text: $viewModel.rentText)
+                Section("import_section_details") {
+                    TextField("import_field_title", text: $viewModel.titleText)
+                    TextField("import_field_city", text: $viewModel.cityText)
+                    TextField("import_field_rent", text: $viewModel.rentText)
                         .keyboardType(.decimalPad)
                 }
 
                 Section {
-                    Text("import.hint")
+                    Text("import_hint")
                         .font(.rwMeta)
                         .foregroundStyle(.rwTextSecondary)
                 }

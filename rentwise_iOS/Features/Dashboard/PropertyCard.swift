@@ -17,7 +17,7 @@ struct PropertyCard: Identifiable, Hashable {
         self.title = property.title
         self.priceText = property.monthlyRent
             .formatted(.currency(code: "EUR").precision(.fractionLength(0)))
-            + String(localized: "card.price.perMonth")
+            + String(localized: "card_price_perMonth")
         self.locationText = property.locationDescription
         self.metaText = Self.metaText(for: property)
         self.imageURL = property.imageURL
@@ -27,7 +27,7 @@ struct PropertyCard: Identifiable, Hashable {
     private static func metaText(for property: Property) -> String? {
         var parts: [String] = []
         if let bedrooms = property.bedrooms, bedrooms > 0 {
-            parts.append("\(bedrooms) \(String(localized: "property.meta.bedrooms.short"))")
+            parts.append("\(bedrooms) \(String(localized: "property_meta_bedrooms_short"))")
         }
         if let surface = property.surfaceArea {
             parts.append(surface.formatted(.number.precision(.fractionLength(0))) + " m²")

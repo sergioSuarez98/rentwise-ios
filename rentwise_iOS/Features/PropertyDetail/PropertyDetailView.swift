@@ -12,7 +12,7 @@ struct PropertyDetailView: View {
 
     var body: some View {
         content
-            .navigationTitle("screen.propertyDetail.title")
+            .navigationTitle("screen_propertyDetail_title")
             .navigationBarTitleDisplayMode(.inline)
             .task {
                 if viewModel == nil {
@@ -43,7 +43,7 @@ struct PropertyDetailView: View {
         case .failed(let message):
             EmptyStateView(
                 systemImage: "exclamationmark.triangle",
-                title: "feed.error.title",
+                title: "feed_error_title",
                 message: Text(verbatim: message)
             )
         case .loaded:
@@ -131,13 +131,13 @@ struct PropertyDetailView: View {
                     .foregroundStyle(data.isFavorite ? Color.rwAccent : Color.rwTextSecondary)
                     .font(.rwTitle)
             }
-            .accessibilityLabel(Text(data.isFavorite ? "property.favorite.remove" : "property.favorite.add"))
+            .accessibilityLabel(Text(data.isFavorite ? "property_favorite_remove" : "property_favorite_add"))
         }
     }
 
     private func characteristics(_ data: PropertyDetailViewData) -> some View {
         VStack(alignment: .leading, spacing: RWSpacing.s) {
-            Text("property.detail.section.characteristics")
+            Text("property_detail_section_characteristics")
                 .font(.rwTitle)
                 .foregroundStyle(.rwTextPrimary)
             ForEach(data.characteristics, id: \.label) { characteristic in
@@ -158,7 +158,7 @@ struct PropertyDetailView: View {
 
     private func notesSection(_ notes: String) -> some View {
         VStack(alignment: .leading, spacing: RWSpacing.s) {
-            Text("property.detail.section.notes")
+            Text("property_detail_section_notes")
                 .font(.rwTitle)
                 .foregroundStyle(.rwTextPrimary)
             Text(notes)
@@ -171,7 +171,7 @@ struct PropertyDetailView: View {
 
     private func listingLink(_ url: URL) -> some View {
         Link(destination: url) {
-            Label("property.detail.openListing", systemImage: "safari")
+            Label("property_detail_openListing", systemImage: "safari")
                 .font(.rwLabel)
         }
     }

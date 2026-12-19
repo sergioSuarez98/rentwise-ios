@@ -45,7 +45,7 @@ struct DashboardView: View {
                 } label: {
                     Image(systemName: "plus")
                 }
-                .accessibilityLabel(Text("feed.import.accessibility"))
+                .accessibilityLabel(Text("feed_import_accessibility"))
             }
         }
         .sheet(item: $coordinator.activeSheet) { sheet in
@@ -84,8 +84,8 @@ struct DashboardView: View {
     private var emptyState: some View {
         EmptyStateView(
             systemImage: "house",
-            title: "feed.empty.title",
-            message: Text("feed.empty.message")
+            title: "feed_empty_title",
+            message: Text("feed_empty_message")
         )
         .padding(.top, RWSpacing.xxl)
     }
@@ -94,10 +94,10 @@ struct DashboardView: View {
         VStack(spacing: RWSpacing.m) {
             EmptyStateView(
                 systemImage: "exclamationmark.triangle",
-                title: "feed.error.title",
+                title: "feed_error_title",
                 message: Text(verbatim: message)
             )
-            Button("feed.error.retry") {
+            Button("feed_error_retry") {
                 viewModel.refresh()
             }
             .buttonStyle(.borderedProminent)
