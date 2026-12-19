@@ -57,6 +57,19 @@ struct ImportPropertyView: View {
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .lineLimit(1...3)
+                        .onChange(of: viewModel.urlText) {
+                            viewModel.urlTextChanged()
+                        }
+                    if let imageURL = viewModel.imageURL {
+                        AsyncImage(url: imageURL) { image in
+                            image.resizable().aspectRatio(contentMode: .fill)
+                        } placeholder: {
+                            ProgressView()
+                        }
+                        .frame(height: 120)
+                        .clipShape(.rect(cornerRadius: RWRadius.badge))
+                        .accessibilityHidden(true)
+                    }
                     Button {
                         Task {
                             await viewModel.analyzeURL()

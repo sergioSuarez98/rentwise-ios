@@ -2,20 +2,113 @@ import Foundation
 
 /// Pure HTML metadata parser used by `URLImportServiceImpl`.
 /// Deliberately simple and dependency-free: extracts Open Graph tags,
-/// JSON-LD offers and the `<title>` fallback. Best-effort by design —
-/// it returns whatever it finds, never throws.
+/// JSON-LD offers, `product:price:amount` meta and visible monthly-price
+/// text. Best-effort by design — it returns whatever it finds, never throws.
 enum HTMLMetadataParser {
     /// Extracts listing metadata from an HTML document.
     static func parse(html: String, sourceURL: URL) -> PropertyDraft {
         PropertyDraft(
-            title: extractMetaProperty(html, "og:title") ?? extractTitleTag(html),
+            title: cleanTitle(extractMetaProperty(html, "og:title") ?? extractTitleTag(html)),
             monthlyRent: extractPrice(html),
             imageURL: extractMetaProperty(html, "og:image").flatMap(URL.init(string:)),
             originalURL: sourceURL
         )
     }
 
-    // MARK: - Private
+    // MARK: - Title
+
+    /// Decodes HTML entities and strips the trailing portal suffix
+    /// (" — idealista", "| fotocasa", …) so the prefilled title is clean.
+    private static func cleanTitle(_ raw: String?) -> String? {
+        guard var title = raw?.trimmingCharacters(in: .whitespacesAndNewlines), !title.isEmpty else {
+            return nil
+        }
+        title = decodeEntities(title)
+        if let range = title.range(
+            of: "\\s*[—–|]\\s*(idealista|fotocasa|habitaclia|pisos\\.com|piso\\.com)\\s*$",
+            options: [.regularExpression, .caseInsensitive]
+        ) {
+            title = String(title[..<range.lowerBound]).trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        return title.isEmpty ? nil : title
+    }
+
+    /// Decodes decimal (`&#8212;`), hexadecimal (`&#x2014;`) and the common
+    /// named HTML entities. Anything undecodable is left as-is.
+    private static func decodeEntities(_ text: String) -> String {
+        guard let regex = try? NSRegularExpression(pattern: "&#(x?)([0-9a-fA-F]+);") else {
+            return text
+        }
+        var result = ""
+        var last = text.startIndex
+        for match in regex.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
+            guard let full = Range(match.range, in: text),
+                  let codeRange = Range(match.range(at: 2), in: text) else {
+                continue
+            }
+            result += text[last..<full.lowerBound]
+            let isHex = match.range(at: 1).length > 0
+            let code = isHex ? UInt32(text[codeRange], radix: 16) : UInt32(text[codeRange])
+            if let code, let scalar = Unicode.Scalar(code) {
+                result += String(Character(scalar))
+            }
+            last = full.upperBound
+        }
+        result += text[last...]
+        return result
+            .replacing("&amp;", with: "&")
+            .replacing("&quot;", with: "\"")
+            .replacing("&#39;", with: "'")
+            .replacing("&nbsp;", with: " ")
+            .replacing("&lt;", with: "<")
+            .replacing("&gt;", with: ">")
+    }
+
+    // MARK: - Price
+
+    private static func extractPrice(_ html: String) -> Double? {
+        // 1. JSON-LD quoted: "price": "1.600 €" / "price": "1250"
+        if let match = firstMatch(pattern: "\"price\"\\s*:\\s*\"([^\"]+)\"", in: html),
+           let price = parseSpanishNumber(match) {
+            return price
+        }
+        // 2. JSON-LD unquoted: "price": 1250
+        if let match = firstMatch(pattern: "\"price\"\\s*:\\s*([0-9]+(?:\\.[0-9]+)?)", in: html),
+           let price = Double(match) {
+            return price
+        }
+        // 3. Open Graph product price.
+        if let raw = extractMetaProperty(html, "product:price:amount"),
+           let price = parseSpanishNumber(raw) {
+            return price
+        }
+        // 4. Visible monthly price: "1.600 €/mes". Requiring the "/mes"
+        // suffix avoids picking surface prices ("21,33 €/m²") or deposits.
+        if let match = firstMatch(
+            pattern: "([0-9]{1,3}(?:\\.[0-9]{3})+|[0-9]{3,})(?:,[0-9]{2})?\\s*€\\s*/\\s*mes",
+            in: html
+        ), let price = parseSpanishNumber(match) {
+            return price
+        }
+        return nil
+    }
+
+    /// Parses Spanish-formatted amounts: "1.600" (thousands dot),
+    /// "1.234,56" (decimal comma) and plain "1250".
+    private static func parseSpanishNumber(_ raw: String) -> Double? {
+        var text = raw
+            .replacing("€", with: "")
+            .trimmingCharacters(in: .whitespaces)
+        guard text.contains(where: \.isNumber) else { return nil }
+        if text.contains(",") {
+            text = text.replacing(".", with: "").replacing(",", with: ".")
+        } else if text.range(of: #"^\d{1,3}(\.\d{3})+$"#, options: .regularExpression) != nil {
+            text = text.replacing(".", with: "")
+        }
+        return Double(text)
+    }
+
+    // MARK: - Generic extraction
 
     private static func extractMetaProperty(_ html: String, _ property: String) -> String? {
         // Matches <meta property="og:title" content="..."> in both attribute
@@ -26,11 +119,7 @@ enum HTMLMetadataParser {
         ]
         for pattern in patterns {
             if let match = firstMatch(pattern: pattern, in: html) {
-                let decoded = match
-                    .replacing("&amp;", with: "&")
-                    .replacing("&quot;", with: "\"")
-                    .replacing("&#39;", with: "'")
-                    .trimmingCharacters(in: .whitespacesAndNewlines)
+                let decoded = decodeEntities(match).trimmingCharacters(in: .whitespacesAndNewlines)
                 if !decoded.isEmpty { return decoded }
             }
         }
@@ -41,24 +130,8 @@ enum HTMLMetadataParser {
         guard let match = firstMatch(pattern: "<title[^>]*>([^<]*)</title>", in: html) else {
             return nil
         }
-        let decoded = match
-            .replacing("&amp;", with: "&")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let decoded = decodeEntities(match).trimmingCharacters(in: .whitespacesAndNewlines)
         return decoded.isEmpty ? nil : decoded
-    }
-
-    private static func extractPrice(_ html: String) -> Double? {
-        // JSON-LD offers are the most structured source: "price": "1250".
-        if let match = firstMatch(pattern: "\"price\"\\s*:\\s*\"?([0-9]+(?:[.,][0-9]{1,2})?)\"?", in: html),
-           let price = Double(match.replacing(",", with: ".")) {
-            return price
-        }
-        // Fallback: Open Graph product price.
-        if let raw = extractMetaProperty(html, "product:price:amount"),
-           let price = Double(raw.replacing(",", with: ".")) {
-            return price
-        }
-        return nil
     }
 
     private static func firstMatch(pattern: String, in text: String) -> String? {

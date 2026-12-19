@@ -2,6 +2,10 @@ import Foundation
 
 /// View model for the URL import sheet: fetches best-effort metadata,
 /// prefills the editable form and saves the new property.
+///
+/// Analysis runs automatically (debounced) when a valid URL is pasted, and
+/// can also be triggered manually. A failed fetch never blocks saving: the
+/// user keeps editing manually.
 @MainActor
 @Observable
 final class ImportPropertyViewModel {
@@ -9,8 +13,14 @@ final class ImportPropertyViewModel {
     var titleText = ""
     var cityText = ""
     var rentText = ""
+    private(set) var imageURL: URL?
     private(set) var isAnalyzing = false
     private(set) var errorMessage: String?
+
+    /// Debounce before auto-analysis runs after the URL changes.
+    /// Internal so tests can shorten it.
+    var analysisDebounce: Duration = .milliseconds(600)
+    private(set) var analysisTask: Task<Void, Never>?
 
     private let importService: any URLImportService
     private let repository: any PropertyRepository
@@ -33,15 +43,33 @@ final class ImportPropertyViewModel {
             && parseRent() != nil
     }
 
-    /// Best-effort fetch of the listing metadata. Never blocks saving:
-    /// on failure the user keeps editing manually.
-    func analyzeURL() async {
+    /// Called when the pasted URL changes: schedules a silent best-effort
+    /// auto-analysis so the user does not have to press "Fetch data".
+    func urlTextChanged() {
+        analysisTask?.cancel()
+        guard validatedURL() != nil else { return }
+        let debounce = analysisDebounce
+        analysisTask = Task { [weak self] in
+            try? await Task.sleep(for: debounce)
+            guard !Task.isCancelled else { return }
+            await self?.analyzeURL(showErrors: false)
+        }
+    }
+
+    /// Best-effort fetch of the listing metadata. With `showErrors` false
+    /// (auto-analysis) validation/fetch failures stay silent: the user is
+    /// simply left with the manual form.
+    func analyzeURL(showErrors: Bool = true) async {
         guard let url = validatedURL() else {
-            errorMessage = String(localized: "import.error.invalidURL")
+            if showErrors {
+                errorMessage = String(localized: "import.error.invalidURL")
+            }
             return
         }
         isAnalyzing = true
-        errorMessage = nil
+        if showErrors {
+            errorMessage = nil
+        }
         defer { isAnalyzing = false }
         do {
             let draft = try await importService.fetchDraft(from: url)
@@ -51,9 +79,12 @@ final class ImportPropertyViewModel {
             if let rent = draft.monthlyRent {
                 rentText = rent.formatted(.number.grouping(.never).precision(.fractionLength(0)))
             }
+            imageURL = draft.imageURL
         } catch {
             RWLog.debug(RWLog.app, "URL import failed for \(url): \(error)")
-            errorMessage = String(localized: "import.fetch.failed")
+            if showErrors {
+                errorMessage = String(localized: "import.fetch.failed")
+            }
         }
     }
 
@@ -69,7 +100,8 @@ final class ImportPropertyViewModel {
             monthlyRent: parseRent() ?? 0,
             city: cityText.trimmingCharacters(in: .whitespaces),
             source: .urlImport,
-            originalURL: validatedURL()
+            originalURL: validatedURL(),
+            imageURL: imageURL
         )
         do {
             try SavePropertyUseCase(repository: repository).execute(property)

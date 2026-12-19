@@ -54,6 +54,50 @@ struct ImportPropertyViewModelTests {
         #expect(viewModel.isAnalyzing == false)
     }
 
+    @Test("auto-analysis after pasting a valid URL prefills the form silently")
+    func autoAnalysisPrefillsSilently() async {
+        let viewModel = makeViewModel(importService: MockURLImportService(draft: PropertyDraft(
+            title: "Piso en Chamberí",
+            monthlyRent: 1250,
+            imageURL: URL(string: "https://img.example.com/foto.jpg")
+        )))
+        viewModel.analysisDebounce = .milliseconds(10)
+        viewModel.urlText = "https://www.example.com/inmueble/123"
+
+        viewModel.urlTextChanged()
+        await viewModel.analysisTask?.value
+
+        #expect(viewModel.titleText == "Piso en Chamberí")
+        #expect(viewModel.rentText == "1250")
+        #expect(viewModel.imageURL == URL(string: "https://img.example.com/foto.jpg"))
+        #expect(viewModel.errorMessage == nil)
+    }
+
+    @Test("auto-analysis failure stays silent (manual form intact)")
+    func autoAnalysisFailureIsSilent() async {
+        let viewModel = makeViewModel(importService: MockURLImportService(
+            error: NetworkError.server(statusCode: 403)
+        ))
+        viewModel.analysisDebounce = .milliseconds(10)
+        viewModel.urlText = "https://www.example.com/inmueble/123"
+
+        viewModel.urlTextChanged()
+        await viewModel.analysisTask?.value
+
+        #expect(viewModel.errorMessage == nil)
+        #expect(viewModel.titleText.isEmpty)
+    }
+
+    @Test("auto-analysis is not scheduled for invalid text")
+    func autoAnalysisSkipsInvalidText() async {
+        let viewModel = makeViewModel()
+
+        viewModel.urlTextChanged()
+
+        #expect(viewModel.analysisTask == nil)
+        #expect(viewModel.errorMessage == nil)
+    }
+
     @Test("save requires title, city and rent")
     func saveValidatesRequiredFields() {
         let viewModel = makeViewModel()
@@ -98,5 +142,24 @@ struct ImportPropertyViewModelTests {
 
         #expect(viewModel.canSave == false)
         #expect(viewModel.save() == nil)
+    }
+
+    @Test("save persists the fetched image URL")
+    func savePersistsImageURL() async throws {
+        let repository = InMemoryPropertyRepository()
+        let viewModel = makeViewModel(repository: repository, importService: MockURLImportService(draft: PropertyDraft(
+            title: "Piso con foto",
+            imageURL: URL(string: "https://img.example.com/foto.jpg")
+        )))
+        viewModel.urlText = "https://www.example.com/inmueble/123"
+        viewModel.cityText = "Madrid"
+        viewModel.rentText = "1000"
+
+        viewModel.urlTextChanged()
+        await viewModel.analysisTask?.value
+        let propertyID = viewModel.save()
+
+        #expect(propertyID != nil)
+        #expect(try repository.fetch(id: propertyID!)?.imageURL == URL(string: "https://img.example.com/foto.jpg"))
     }
 }
