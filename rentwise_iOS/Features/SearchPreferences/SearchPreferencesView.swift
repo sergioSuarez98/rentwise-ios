@@ -22,14 +22,11 @@ struct SearchPreferencesView: View {
             niceToHaveSection
             notesSection
         }
-        .navigationTitle("Preferences")
+        .navigationTitle("screen.preferences.title")
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("preferences.save") {
                     viewModel.save()
-                    if viewModel.saveState == .saved {
-                        showsSavedConfirmation = true
-                    }
                 }
             }
         }
@@ -58,12 +55,12 @@ struct SearchPreferencesView: View {
     private var budgetAndSizeSection: some View {
         Section("preferences.section.budget") {
             TextField("preferences.field.maxRent", text: $viewModel.maxMonthlyRentText)
-                .keyboardType(.numberPad)
+                .keyboardType(.decimalPad)
             Stepper(value: $viewModel.minBedrooms, in: 0...5) {
                 Text("preferences.field.minBedrooms \(viewModel.minBedrooms)")
             }
             TextField("preferences.field.minSurface", text: $viewModel.minSurfaceAreaText)
-                .keyboardType(.numberPad)
+                .keyboardType(.decimalPad)
         }
     }
 
@@ -98,6 +95,7 @@ struct SearchPreferencesView: View {
             Picker("preferences.field.pets", selection: $viewModel.petsSelection) {
                 Text("preferences.pets.indifferent").tag(SearchPreferencesViewModel.PetsSelection.indifferent)
                 Text("preferences.pets.required").tag(SearchPreferencesViewModel.PetsSelection.required)
+                Text("preferences.pets.notRequired").tag(SearchPreferencesViewModel.PetsSelection.notRequired)
             }
         } header: {
             Text("preferences.section.mandatory")
@@ -117,17 +115,6 @@ struct SearchPreferencesView: View {
         Section("preferences.section.notes") {
             TextField("preferences.field.notes", text: $viewModel.additionalRequirements, axis: .vertical)
                 .lineLimit(3...6)
-        }
-    }
-}
-
-extension PropertyType {
-    var localizedName: String {
-        switch self {
-        case .apartment: String(localized: "property.type.apartment", defaultValue: "Apartment")
-        case .house: String(localized: "property.type.house", defaultValue: "House")
-        case .studio: String(localized: "property.type.studio", defaultValue: "Studio")
-        case .penthouse: String(localized: "property.type.penthouse", defaultValue: "Penthouse")
         }
     }
 }

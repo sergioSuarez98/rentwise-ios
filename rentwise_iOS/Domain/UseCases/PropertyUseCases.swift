@@ -34,7 +34,9 @@ struct ToggleFavoriteUseCase {
     }
 }
 
-/// Moves a property through the tracking pipeline.
+/// Moves a property through the tracking pipeline, based on its persisted
+/// state (consistent with `ToggleFavoriteUseCase`: the snapshot passed by the
+/// caller is only used to look the property up, never to overwrite fields).
 struct UpdatePropertyStatusUseCase {
     private let repository: any PropertyRepository
 
@@ -42,8 +44,11 @@ struct UpdatePropertyStatusUseCase {
         self.repository = repository
     }
 
-    func execute(property: Property, status: PropertyStatus) throws {
-        var updated = property
+    func execute(id: UUID, status: PropertyStatus) throws {
+        guard let stored = try repository.fetch(id: id) else {
+            throw PersistenceError.propertyNotFound(id: id)
+        }
+        var updated = stored
         updated.status = status
         updated.updatedAt = .now
         try repository.save(updated)

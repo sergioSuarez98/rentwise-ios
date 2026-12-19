@@ -41,6 +41,6 @@ private struct FavoritesPlaceholderView: View {
             title: "empty.favorites.title",
             message: "empty.favorites.message"
         )
-        .navigationTitle("Favorites")
+        .navigationTitle("screen.favorites.title")
     }
 }

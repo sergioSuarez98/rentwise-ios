@@ -65,6 +65,44 @@ struct SearchPreferencesTests {
         #expect(loaded == preferences)
     }
 
+    @Test("SwiftData round-trip preserves the explicit no-pets tri-state")
+    func swiftDataRoundTripNoPets() throws {
+        let persistence = PersistenceController(inMemory: true)
+        let repository = SwiftDataSearchPreferencesRepository(modelContext: persistence.mainContext)
+        var preferences = makePreferences()
+        preferences.petsRequired = false
+
+        try repository.save(preferences)
+        let loaded = try repository.load()
+
+        #expect(loaded?.petsRequired == false)
+    }
+
+    @Test("Unknown tri-state raw values fail loudly")
+    func corruptedTriStateFailsLoudly() throws {
+        let persistence = PersistenceController(inMemory: true)
+        let context = persistence.mainContext
+        context.insert(SearchPreferencesEntity(
+            city: "Madrid",
+            preferredDistricts: [],
+            maxMonthlyRent: nil,
+            minBedrooms: 0,
+            minSurfaceArea: nil,
+            propertyTypesRaw: [],
+            requiresGarage: false,
+            requiresAirConditioning: false,
+            petsRequiredRaw: "maybe",
+            prefersTerrace: false,
+            prefersLongTerm: false,
+            additionalRequirements: ""
+        ))
+
+        let repository = SwiftDataSearchPreferencesRepository(modelContext: context)
+        #expect(throws: PersistenceError.self) {
+            try repository.load()
+        }
+    }
+
     @Test("SwiftData repository updates the single preferences row")
     func swiftDataUpdateSingleRow() throws {
         let persistence = PersistenceController(inMemory: true)

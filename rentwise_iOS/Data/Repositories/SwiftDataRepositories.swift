@@ -18,11 +18,10 @@ struct SwiftDataPropertyRepository: PropertyRepository {
     }
 
     func fetchFavorites() throws -> [Property] {
-        var descriptor = FetchDescriptor<PropertyEntity>(
+        let descriptor = FetchDescriptor<PropertyEntity>(
             predicate: #Predicate { $0.isFavorite },
             sortBy: [SortDescriptor(\.createdAt, order: .reverse)]
         )
-        descriptor.fetchLimit = 100
         return try modelContext.fetch(descriptor).map { try PropertyMapper.toDomain($0) }
     }
 
@@ -54,7 +53,7 @@ struct SwiftDataPropertyRepository: PropertyRepository {
             existing.hasGarage = property.hasGarage
             existing.hasTerrace = property.hasTerrace
             existing.hasAirConditioning = property.hasAirConditioning
-            existing.allowsPetsRaw = property.allowsPets.map { $0 ? "true" : "false" }
+            existing.allowsPetsRaw = TriStateRaw.value(for: property.allowsPets)
             existing.isLongTermRental = property.isLongTermRental
             existing.sourceRaw = property.source.rawValue
             existing.originalURLString = property.originalURL?.absoluteString
@@ -93,7 +92,7 @@ struct SwiftDataSearchPreferencesRepository: SearchPreferencesRepository {
     func load() throws -> SearchPreferences? {
         let descriptor = FetchDescriptor<SearchPreferencesEntity>()
         guard let entity = try modelContext.fetch(descriptor).first else { return nil }
-        return SearchPreferencesMapper.toDomain(entity)
+        return try SearchPreferencesMapper.toDomain(entity)
     }
 
     func save(_ preferences: SearchPreferences) throws {

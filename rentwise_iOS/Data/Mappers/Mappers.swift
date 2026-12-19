@@ -1,6 +1,27 @@
 import Foundation
 import SwiftData
 
+/// Raw storage values for tri-state flags persisted as optional strings
+/// (SwiftData has no optional `Bool` attribute). `nil` = unknown/indifferent.
+enum TriStateRaw {
+    static let enabled = "true"
+    static let disabled = "false"
+
+    static func value(for flag: Bool?) -> String? {
+        flag.map { $0 ? enabled : disabled }
+    }
+
+    /// Fails loudly on unknown raw values, per the mapper contract below.
+    static func flag(from raw: String?) throws -> Bool? {
+        switch raw {
+        case nil: nil
+        case enabled?: true
+        case disabled?: false
+        case .some(let value): throw PersistenceError.corruptedData("Unknown tri-state value: \(value)")
+        }
+    }
+}
+
 /// Maps between SwiftData entities and pure domain models.
 /// Raw-value enums are validated on conversion; unknown values fail loudly
 /// rather than silently corrupting domain state.
@@ -30,7 +51,7 @@ enum PropertyMapper {
             hasGarage: entity.hasGarage,
             hasTerrace: entity.hasTerrace,
             hasAirConditioning: entity.hasAirConditioning,
-            allowsPets: entity.allowsPetsRaw.map { $0 == "true" },
+            allowsPets: try TriStateRaw.flag(from: entity.allowsPetsRaw),
             isLongTermRental: entity.isLongTermRental,
             source: source,
             originalURL: entity.originalURLString.flatMap(URL.init(string:)),
@@ -58,7 +79,7 @@ enum PropertyMapper {
             hasGarage: model.hasGarage,
             hasTerrace: model.hasTerrace,
             hasAirConditioning: model.hasAirConditioning,
-            allowsPetsRaw: model.allowsPets.map { $0 ? "true" : "false" },
+            allowsPetsRaw: TriStateRaw.value(for: model.allowsPets),
             isLongTermRental: model.isLongTermRental,
             sourceRaw: model.source.rawValue,
             originalURLString: model.originalURL?.absoluteString,
@@ -73,19 +94,23 @@ enum PropertyMapper {
 }
 
 enum SearchPreferencesMapper {
-    private static let petsRequiredRaw = "true"
-
-    static func toDomain(_ entity: SearchPreferencesEntity) -> SearchPreferences {
-        SearchPreferences(
+    static func toDomain(_ entity: SearchPreferencesEntity) throws -> SearchPreferences {
+        let propertyTypes = try entity.propertyTypesRaw.map { raw in
+            guard let type = PropertyType(rawValue: raw) else {
+                throw PersistenceError.corruptedData("Unknown property type: \(raw)")
+            }
+            return type
+        }
+        return SearchPreferences(
             city: entity.city,
             preferredDistricts: entity.preferredDistricts,
             maxMonthlyRent: entity.maxMonthlyRent,
             minBedrooms: entity.minBedrooms,
             minSurfaceArea: entity.minSurfaceArea,
-            propertyTypes: Set(entity.propertyTypesRaw.compactMap(PropertyType.init(rawValue:))),
+            propertyTypes: Set(propertyTypes),
             requiresGarage: entity.requiresGarage,
             requiresAirConditioning: entity.requiresAirConditioning,
-            petsRequired: entity.petsRequiredRaw.map { $0 == petsRequiredRaw },
+            petsRequired: try TriStateRaw.flag(from: entity.petsRequiredRaw),
             prefersTerrace: entity.prefersTerrace,
             prefersLongTerm: entity.prefersLongTerm,
             additionalRequirements: entity.additionalRequirements
@@ -115,7 +140,7 @@ enum SearchPreferencesMapper {
         entity.propertyTypesRaw = model.propertyTypes.map(\.rawValue).sorted()
         entity.requiresGarage = model.requiresGarage
         entity.requiresAirConditioning = model.requiresAirConditioning
-        entity.petsRequiredRaw = model.petsRequired.map { $0 ? petsRequiredRaw : "false" }
+        entity.petsRequiredRaw = TriStateRaw.value(for: model.petsRequired)
         entity.prefersTerrace = model.prefersTerrace
         entity.prefersLongTerm = model.prefersLongTerm
         entity.additionalRequirements = model.additionalRequirements

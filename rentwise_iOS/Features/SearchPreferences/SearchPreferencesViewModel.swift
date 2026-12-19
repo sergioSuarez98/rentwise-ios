@@ -11,6 +11,7 @@ final class SearchPreferencesViewModel {
     enum PetsSelection: Hashable {
         case indifferent
         case required
+        case notRequired
     }
 
     // MARK: Editable state
@@ -40,6 +41,9 @@ final class SearchPreferencesViewModel {
 
     private let repository: any SearchPreferencesRepository
     private let analytics: any AnalyticsService
+    /// Guards against `.task` re-running on tab re-entry and clobbering
+    /// unsaved edits with persisted values.
+    private var hasLoadedInitialValues = false
 
     init(
         repository: any SearchPreferencesRepository,
@@ -69,20 +73,27 @@ final class SearchPreferencesViewModel {
     /// Loads persisted preferences. Called from `.task`, never from `init`:
     /// SwiftData fetches must not run during SwiftUI view construction.
     func loadInitialValues() {
+        guard !hasLoadedInitialValues else { return }
+        hasLoadedInitialValues = true
+
         let loaded = try? LoadSearchPreferencesUseCase(repository: repository).execute()
         guard let preferences = loaded else { return }
 
         city = preferences.city
         districtsText = preferences.preferredDistricts.joined(separator: ", ")
         if let maxRent = preferences.maxMonthlyRent {
-            maxMonthlyRentText = String(format: "%.0f", maxRent)
+            maxMonthlyRentText = maxRent.formatted(.number.grouping(.never).precision(.fractionLength(0)))
         }
         minBedrooms = preferences.minBedrooms
         if let surface = preferences.minSurfaceArea {
-            minSurfaceAreaText = String(format: "%.0f", surface)
+            minSurfaceAreaText = surface.formatted(.number.grouping(.never).precision(.fractionLength(0)))
         }
         selectedPropertyTypes = preferences.propertyTypes
-        petsSelection = preferences.petsRequired == true ? .required : .indifferent
+        switch preferences.petsRequired {
+        case .some(true): petsSelection = .required
+        case .some(false): petsSelection = .notRequired
+        case .none: petsSelection = .indifferent
+        }
         requiresGarage = preferences.requiresGarage
         requiresAirConditioning = preferences.requiresAirConditioning
         prefersTerrace = preferences.prefersTerrace
@@ -91,23 +102,37 @@ final class SearchPreferencesViewModel {
     }
 
     private func buildPreferences() -> SearchPreferences {
-        SearchPreferences(
+        let petsRequired: Bool?
+        switch petsSelection {
+        case .required: petsRequired = true
+        case .notRequired: petsRequired = false
+        case .indifferent: petsRequired = nil
+        }
+
+        return SearchPreferences(
             city: city.trimmed,
             preferredDistricts: districtsText
                 .split(separator: ",")
                 .map { String($0).trimmed }
                 .filter { !$0.isEmpty },
-            maxMonthlyRent: Double(maxMonthlyRentText.replacingOccurrences(of: ",", with: ".")),
+            maxMonthlyRent: parseNumber(maxMonthlyRentText),
             minBedrooms: minBedrooms,
-            minSurfaceArea: Double(minSurfaceAreaText.replacingOccurrences(of: ",", with: ".")),
+            minSurfaceArea: parseNumber(minSurfaceAreaText),
             propertyTypes: selectedPropertyTypes,
             requiresGarage: requiresGarage,
             requiresAirConditioning: requiresAirConditioning,
-            petsRequired: petsSelection == .required ? true : nil,
+            petsRequired: petsRequired,
             prefersTerrace: prefersTerrace,
             prefersLongTerm: prefersLongTerm,
             additionalRequirements: additionalRequirements.trimmed
         )
+    }
+
+    /// Locale-aware parse, paired with the `FormatStyle` rendering in
+    /// `loadInitialValues` so both directions accept the user's decimal
+    /// separator.
+    private func parseNumber(_ text: String) -> Double? {
+        try? Double(text, format: .number)
     }
 }
 

@@ -211,6 +211,13 @@
         "es" : { "stringUnit" : { "state" : "translated", "value" : "Indiferente" } }
       }
     },
+    "preferences.pets.notRequired" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Not allowed" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "No se admiten" } }
+      }
+    },
     "preferences.pets.required" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -335,6 +342,20 @@
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Low" } },
         "es" : { "stringUnit" : { "state" : "translated", "value" : "Bajo" } }
+      }
+    },
+    "screen.favorites.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Favorites" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Favoritos" } }
+      }
+    },
+    "screen.preferences.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Preferences" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Preferencias" } }
       }
     },
     "tab.dashboard" : {

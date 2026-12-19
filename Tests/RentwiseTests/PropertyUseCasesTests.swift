@@ -66,10 +66,41 @@ struct PropertyUseCasesTests {
         try repository.save(property)
 
         try UpdatePropertyStatusUseCase(repository: repository)
-            .execute(property: property, status: .visitScheduled)
+            .execute(id: property.id, status: .visitScheduled)
 
         let stored = try repository.fetchAll().first { $0.id == property.id }
         #expect(stored?.status == .visitScheduled)
+    }
+
+    @Test("UpdatePropertyStatusUseCase does not revert fields from stale snapshots")
+    func updateStatusIgnoresStaleSnapshotFields() throws {
+        let repository = InMemoryPropertyRepository()
+        var property = makeProperty(isFavorite: false, status: .new)
+        try repository.save(property)
+
+        // Simulate another writer changing the favorite flag after the
+        // caller took its snapshot.
+        property.isFavorite = true
+        try repository.save(property)
+
+        var stale = property
+        stale.isFavorite = false
+        try UpdatePropertyStatusUseCase(repository: repository)
+            .execute(id: stale.id, status: .contacted)
+
+        let stored = try repository.fetchAll().first { $0.id == property.id }
+        #expect(stored?.status == .contacted)
+        #expect(stored?.isFavorite == true)
+    }
+
+    @Test("UpdatePropertyStatusUseCase throws for unknown properties")
+    func updateStatusThrowsForUnknownProperty() throws {
+        let repository = InMemoryPropertyRepository()
+
+        #expect(throws: PersistenceError.self) {
+            try UpdatePropertyStatusUseCase(repository: repository)
+                .execute(id: UUID(), status: .contacted)
+        }
     }
 
     @Test("FetchFavoritesUseCase-like behavior: only favorites are returned")

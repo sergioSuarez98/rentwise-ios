@@ -3,10 +3,10 @@ import SwiftData
 
 /// Owns the SwiftData container and provides contexts.
 /// The app works offline entirely from local storage.
+/// Created once by `AppServices.configure()` — never create a second
+/// instance, two containers on the same store file are not supported.
 @MainActor
 final class PersistenceController {
-    static let shared = PersistenceController()
-
     let container: ModelContainer
 
     init(inMemory: Bool = false) {
