@@ -18,15 +18,17 @@ struct ImportPropertyViewModelTests {
     @Test("analyze prefills the form from the fetched draft")
     func analyzePrefillsForm() async {
         let viewModel = makeViewModel(importService: MockURLImportService(draft: PropertyDraft(
-            title: "Piso en Chamberí",
-            monthlyRent: 1250
+            title: "Alquiler de piso en Romeo, Leopoldo, Las Fuentes, Zaragoza",
+            monthlyRent: 1250,
+            city: "Zaragoza"
         )))
         viewModel.urlText = "https://www.example.com/inmueble/123"
 
         await viewModel.analyzeURL()
 
         #expect(viewModel.errorMessage == nil)
-        #expect(viewModel.titleText == "Piso en Chamberí")
+        #expect(viewModel.titleText == "Alquiler de piso en Romeo, Leopoldo, Las Fuentes, Zaragoza")
+        #expect(viewModel.cityText == "Zaragoza")
         #expect(viewModel.rentText == "1250")
     }
 
@@ -57,8 +59,9 @@ struct ImportPropertyViewModelTests {
     @Test("auto-analysis after pasting a valid URL prefills the form")
     func autoAnalysisPrefillsSilently() async {
         let viewModel = makeViewModel(importService: MockURLImportService(draft: PropertyDraft(
-            title: "Piso en Chamberí",
+            title: "Alquiler de piso en Romeo, Leopoldo, Las Fuentes, Zaragoza",
             monthlyRent: 1250,
+            city: "Zaragoza",
             imageURL: URL(string: "https://img.example.com/foto.jpg")
         )))
         viewModel.analysisDebounce = .milliseconds(10)
@@ -67,7 +70,8 @@ struct ImportPropertyViewModelTests {
         viewModel.urlTextChanged()
         await viewModel.analysisTask?.value
 
-        #expect(viewModel.titleText == "Piso en Chamberí")
+        #expect(viewModel.titleText == "Alquiler de piso en Romeo, Leopoldo, Las Fuentes, Zaragoza")
+        #expect(viewModel.cityText == "Zaragoza")
         #expect(viewModel.rentText == "1250")
         #expect(viewModel.imageURL == URL(string: "https://img.example.com/foto.jpg"))
         #expect(viewModel.errorMessage == nil)

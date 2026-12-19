@@ -76,6 +76,9 @@ final class ImportPropertyViewModel {
             if let rent = draft.monthlyRent {
                 rentText = rent.formatted(.number.grouping(.never).precision(.fractionLength(0)))
             }
+            if let city = draft.city {
+                cityText = city
+            }
             imageURL = draft.imageURL
         } catch {
             RWLog.debug(RWLog.app, "URL import failed for \(url): \(error)")

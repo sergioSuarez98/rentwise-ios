@@ -106,6 +106,27 @@ struct HTMLMetadataParserTests {
         #expect(draft.monthlyRent == 1100)
     }
 
+    @Test("extracts the city from the title (last segment after 'en')")
+    func extractsCityFromTitle() {
+        let html = """
+        <meta property="og:title" content="Alquiler de piso en Romeo, Leopoldo, Las Fuentes, Zaragoza &#8212; idealista">
+        """
+
+        let draft = HTMLMetadataParser.parse(html: html, sourceURL: sourceURL)
+
+        #expect(draft.city == "Zaragoza")
+        #expect(draft.title == "Alquiler de piso en Romeo, Leopoldo, Las Fuentes, Zaragoza")
+    }
+
+    @Test("city extraction handles single-segment and non-matching titles")
+    func cityExtractionEdgeCases() {
+        #expect(HTMLMetadataParser.extractCity(fromTitle: "Alquiler de ático en Madrid") == "Madrid")
+        #expect(HTMLMetadataParser.extractCity(fromTitle: "Alquiler de piso en Fuente del Berro, Madrid") == "Madrid")
+        #expect(HTMLMetadataParser.extractCity(fromTitle: "Piso reformado") == nil)
+        #expect(HTMLMetadataParser.extractCity(fromTitle: nil) == nil)
+        #expect(HTMLMetadataParser.extractCity(fromTitle: "Alquiler en ") == nil)
+    }
+
     @Test("empty or hostile HTML yields an empty draft, never throws")
     func emptyHTMLYieldsEmptyDraft() {
         for html in ["", "<html></html>", "<meta property=\"og:title\">", "plain text"] {

@@ -7,9 +7,11 @@ import Foundation
 enum HTMLMetadataParser {
     /// Extracts listing metadata from an HTML document.
     static func parse(html: String, sourceURL: URL) -> PropertyDraft {
-        PropertyDraft(
-            title: cleanTitle(extractMetaProperty(html, "og:title") ?? extractTitleTag(html)),
+        let title = cleanTitle(extractMetaProperty(html, "og:title") ?? extractTitleTag(html))
+        return PropertyDraft(
+            title: title,
             monthlyRent: extractPrice(html),
+            city: extractCity(fromTitle: title),
             imageURL: extractMetaProperty(html, "og:image").flatMap(URL.init(string:)),
             originalURL: sourceURL
         )
@@ -31,6 +33,22 @@ enum HTMLMetadataParser {
             title = String(title[..<range.lowerBound]).trimmingCharacters(in: .whitespacesAndNewlines)
         }
         return title.isEmpty ? nil : title
+    }
+
+    /// Portal titles follow the pattern "Alquiler de piso en <street or
+    /// district>, <City>" — the last comma-separated segment after "en"
+    /// is the city. Best-effort: returns nil when the shape does not match.
+    static func extractCity(fromTitle title: String?) -> String? {
+        guard let title,
+              let enRange = title.range(of: " en ") else {
+            return nil
+        }
+        let remainder = String(title[enRange.upperBound...])
+        guard let last = remainder.split(separator: ",").last else {
+            return nil
+        }
+        let city = last.trimmingCharacters(in: .whitespacesAndNewlines)
+        return city.isEmpty ? nil : city
     }
 
     /// Decodes decimal (`&#8212;`), hexadecimal (`&#x2014;`) and the common

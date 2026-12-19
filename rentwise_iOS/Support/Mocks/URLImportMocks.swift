@@ -18,6 +18,7 @@ struct MockURLImportService: URLImportService {
         return PropertyDraft(
             title: draft.title,
             monthlyRent: draft.monthlyRent,
+            city: draft.city,
             imageURL: draft.imageURL,
             originalURL: url
         )

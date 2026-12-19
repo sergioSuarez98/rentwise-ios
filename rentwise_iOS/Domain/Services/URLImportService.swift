@@ -6,17 +6,20 @@ import Foundation
 struct PropertyDraft: Hashable {
     var title: String?
     var monthlyRent: Double?
+    var city: String?
     var imageURL: URL?
     var originalURL: URL?
 
     init(
         title: String? = nil,
         monthlyRent: Double? = nil,
+        city: String? = nil,
         imageURL: URL? = nil,
         originalURL: URL? = nil
     ) {
         self.title = title
         self.monthlyRent = monthlyRent
+        self.city = city
         self.imageURL = imageURL
         self.originalURL = originalURL
     }
