@@ -54,7 +54,7 @@ struct ImportPropertyViewModelTests {
         #expect(viewModel.isAnalyzing == false)
     }
 
-    @Test("auto-analysis after pasting a valid URL prefills the form silently")
+    @Test("auto-analysis after pasting a valid URL prefills the form")
     func autoAnalysisPrefillsSilently() async {
         let viewModel = makeViewModel(importService: MockURLImportService(draft: PropertyDraft(
             title: "Piso en Chamberí",
@@ -73,8 +73,8 @@ struct ImportPropertyViewModelTests {
         #expect(viewModel.errorMessage == nil)
     }
 
-    @Test("auto-analysis failure stays silent (manual form intact)")
-    func autoAnalysisFailureIsSilent() async {
+    @Test("auto-analysis failure surfaces the inline hint")
+    func autoAnalysisFailureShowsHint() async {
         let viewModel = makeViewModel(importService: MockURLImportService(
             error: NetworkError.server(statusCode: 403)
         ))
@@ -84,8 +84,9 @@ struct ImportPropertyViewModelTests {
         viewModel.urlTextChanged()
         await viewModel.analysisTask?.value
 
-        #expect(viewModel.errorMessage == nil)
+        #expect(viewModel.errorMessage != nil)
         #expect(viewModel.titleText.isEmpty)
+        #expect(viewModel.isAnalyzing == false)
     }
 
     @Test("auto-analysis is not scheduled for invalid text")

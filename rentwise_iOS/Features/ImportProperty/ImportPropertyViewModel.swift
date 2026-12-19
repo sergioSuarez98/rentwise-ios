@@ -43,8 +43,10 @@ final class ImportPropertyViewModel {
             && parseRent() != nil
     }
 
-    /// Called when the pasted URL changes: schedules a silent best-effort
+    /// Called when the pasted URL changes: schedules a best-effort
     /// auto-analysis so the user does not have to press "Fetch data".
+    /// Failures surface the same inline hint as the manual action: a
+    /// silent failure reads as a dead screen.
     func urlTextChanged() {
         analysisTask?.cancel()
         guard validatedURL() != nil else { return }
@@ -52,24 +54,19 @@ final class ImportPropertyViewModel {
         analysisTask = Task { [weak self] in
             try? await Task.sleep(for: debounce)
             guard !Task.isCancelled else { return }
-            await self?.analyzeURL(showErrors: false)
+            await self?.analyzeURL()
         }
     }
 
-    /// Best-effort fetch of the listing metadata. With `showErrors` false
-    /// (auto-analysis) validation/fetch failures stay silent: the user is
-    /// simply left with the manual form.
-    func analyzeURL(showErrors: Bool = true) async {
+    /// Best-effort fetch of the listing metadata. On failure the error is
+    /// surfaced inline and the user keeps editing manually.
+    func analyzeURL() async {
         guard let url = validatedURL() else {
-            if showErrors {
-                errorMessage = String(localized: "import.error.invalidURL")
-            }
+            errorMessage = String(localized: "import.error.invalidURL")
             return
         }
         isAnalyzing = true
-        if showErrors {
-            errorMessage = nil
-        }
+        errorMessage = nil
         defer { isAnalyzing = false }
         do {
             let draft = try await importService.fetchDraft(from: url)
@@ -82,9 +79,7 @@ final class ImportPropertyViewModel {
             imageURL = draft.imageURL
         } catch {
             RWLog.debug(RWLog.app, "URL import failed for \(url): \(error)")
-            if showErrors {
-                errorMessage = String(localized: "import.fetch.failed")
-            }
+            errorMessage = String(localized: "import.fetch.failed")
         }
     }
 

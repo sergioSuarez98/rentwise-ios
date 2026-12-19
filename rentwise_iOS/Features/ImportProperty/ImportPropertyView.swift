@@ -82,6 +82,11 @@ struct ImportPropertyView: View {
                         }
                     }
                     .disabled(viewModel.isAnalyzing || viewModel.urlText.isEmpty)
+                    if let errorMessage = viewModel.errorMessage {
+                        Label(errorMessage, systemImage: "exclamationmark.triangle")
+                            .font(.rwMeta)
+                            .foregroundStyle(.rwScoreLow)
+                    }
                 }
 
                 Section("import.section.details") {
@@ -95,13 +100,6 @@ struct ImportPropertyView: View {
                     Text("import.hint")
                         .font(.rwMeta)
                         .foregroundStyle(.rwTextSecondary)
-                }
-
-                if let errorMessage = viewModel.errorMessage {
-                    Section {
-                        Label(errorMessage, systemImage: "exclamationmark.triangle")
-                            .foregroundStyle(.rwScoreLow)
-                    }
                 }
             }
         } else {
