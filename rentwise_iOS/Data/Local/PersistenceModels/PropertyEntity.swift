@@ -28,6 +28,8 @@ final class PropertyEntity {
     var notes: String?
     var isFavorite: Bool
     var statusRaw: String
+    /// Compatibility score (0–100), `nil` = not scored yet.
+    var score: Int?
     var createdAt: Date
     var updatedAt: Date
 
@@ -53,6 +55,7 @@ final class PropertyEntity {
         notes: String?,
         isFavorite: Bool,
         statusRaw: String,
+        score: Int?,
         createdAt: Date,
         updatedAt: Date
     ) {
@@ -77,6 +80,7 @@ final class PropertyEntity {
         self.notes = notes
         self.isFavorite = isFavorite
         self.statusRaw = statusRaw
+        self.score = score
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }

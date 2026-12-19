@@ -1,11 +1,25 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "common.cancel" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Cancel" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Cancelar" } }
+      }
+    },
     "common.ok" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "OK" } },
         "es" : { "stringUnit" : { "state" : "translated", "value" : "OK" } }
+      }
+    },
+    "card.price.perMonth" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "/mo" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "/mes" } }
       }
     },
     "chip.price" : {
@@ -314,6 +328,272 @@
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Studio" } },
         "es" : { "stringUnit" : { "state" : "translated", "value" : "Estudio" } }
+      }
+    },
+    "feed.empty.message" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add your first property with the + button or import a listing URL." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Añade tu primera propiedad con el botón + o importa una URL de anuncio." } }
+      }
+    },
+    "feed.empty.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No properties yet" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Aún no hay propiedades" } }
+      }
+    },
+    "feed.error.retry" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Retry" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Reintentar" } }
+      }
+    },
+    "feed.error.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Something went wrong" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Algo ha ido mal" } }
+      }
+    },
+    "feed.import.accessibility" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add property" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Añadir propiedad" } }
+      }
+    },
+    "import.analyze" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Fetch data" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Obtener datos" } }
+      }
+    },
+    "import.error.invalidURL" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Enter a valid http(s) URL." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Introduce una URL http(s) válida." } }
+      }
+    },
+    "import.fetch.failed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Could not read the listing. Fill in the fields manually." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "No se ha podido leer el anuncio. Rellena los campos a mano." } }
+      }
+    },
+    "import.field.city" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "City" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Ciudad" } }
+      }
+    },
+    "import.field.rent" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Monthly rent (€)" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Renta mensual (€)" } }
+      }
+    },
+    "import.field.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Title" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Título" } }
+      }
+    },
+    "import.hint" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "We try to read the title, price and photo from the listing. If the site blocks it, fill in the fields manually." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Intentamos leer el título, el precio y la foto del anuncio. Si la web lo bloquea, rellena los campos a mano." } }
+      }
+    },
+    "import.save" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Save" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Guardar" } }
+      }
+    },
+    "import.section.details" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Details" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Detalles" } }
+      }
+    },
+    "import.section.url" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Listing URL" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "URL del anuncio" } }
+      }
+    },
+    "import.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add property" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Añadir propiedad" } }
+      }
+    },
+    "property.detail.bathrooms" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Bathrooms" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Baños" } }
+      }
+    },
+    "property.detail.bedrooms" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Bedrooms" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Habitaciones" } }
+      }
+    },
+    "property.detail.notFound" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "This property is no longer available." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Esta propiedad ya no está disponible." } }
+      }
+    },
+    "property.detail.openListing" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open listing" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Abrir anuncio" } }
+      }
+    },
+    "property.detail.section.characteristics" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Characteristics" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Características" } }
+      }
+    },
+    "property.detail.section.notes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Notes" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Notas" } }
+      }
+    },
+    "property.detail.surface" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Surface" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Superficie" } }
+      }
+    },
+    "property.detail.type" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Type" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Tipo" } }
+      }
+    },
+    "property.favorite.add" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add to favorites" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Añadir a favoritos" } }
+      }
+    },
+    "property.favorite.remove" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Remove from favorites" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Quitar de favoritos" } }
+      }
+    },
+    "property.meta.bedrooms.short" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "beds" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "hab" } }
+      }
+    },
+    "property.pets.allowed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Allowed" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Admiten" } }
+      }
+    },
+    "property.pets.notAllowed" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Not allowed" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "No se admiten" } }
+      }
+    },
+    "property.pets.unknown" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No information" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Sin información" } }
+      }
+    },
+    "property.status.contacted" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Contacted" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Contactado" } }
+      }
+    },
+    "property.status.interesting" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Interesting" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Interesante" } }
+      }
+    },
+    "property.status.new" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "New" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Nuevo" } }
+      }
+    },
+    "property.status.rejected" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Discarded" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Descartado" } }
+      }
+    },
+    "property.status.rented" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Rented" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Alquilado" } }
+      }
+    },
+    "property.status.visitScheduled" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Visit scheduled" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Visita programada" } }
+      }
+    },
+    "property.status.visited" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Visited" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Visitado" } }
+      }
+    },
+    "screen.propertyDetail.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Property" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Propiedad" } }
       }
     },
     "score.level.excellent" : {

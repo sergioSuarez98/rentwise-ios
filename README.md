@@ -2,7 +2,7 @@
 
 Native iOS (Swift/SwiftUI) AI rental discovery assistant for the Spanish rental market. Import listings, track them through a pipeline (new → contacted → visited → rented), and get an AI-assisted score against your search preferences.
 
-**Status:** Phase 2 of 9 (domain + persistence merged; property feed coming next).
+**Status:** Phase 3 of 9 (property feed, detail and URL import; deterministic filtering coming next).
 
 ## Stack
 
