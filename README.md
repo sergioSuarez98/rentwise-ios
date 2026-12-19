@@ -50,6 +50,10 @@ Rollout: Phase 3 introduces `DashboardCoordinator`; Favorites gets one when its 
 - **Mappers fail loudly**: unknown raw values from persistence throw instead of silently coercing.
 - Gitflow: `main` ← `develop` ← `feature/*`, Conventional Commits, PRs merged with merge commits.
 
+## Deferred decisions
+
+- **MapKit geocoding** (`CLGeocoder`/`MKLocalSearch`): deferred until there is a consumer for coordinates (map in the property detail, or Phase 8 neighborhood price analysis). When adopted: a protocol-backed `GeocodeService` resolving coordinates at save time, persisted on the model, never blocking the import flow on failure. The city currently comes from the portal title's last segment (e.g. "Alquiler de piso en …, Zaragoza").
+
 ## Building
 
 ```bash
