@@ -9,12 +9,18 @@
 /* Begin PBXFileReference section */
 		7F37E92630D40ED1006A0079 /* rentwise_iOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = rentwise_iOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		7F37E94030D40ED1006A0079 /* Rentwise.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Configuration/Rentwise.xcconfig; sourceTree = SOURCE_ROOT; };
+		7F37E96130D40ED1006A0079 /* RentwiseTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RentwiseTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		7F37E92830D40ED1006A0079 /* rentwise_iOS */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = rentwise_iOS;
+			sourceTree = "<group>";
+		};
+		7F37E96230D40ED1006A0079 /* RentwiseTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Tests/RentwiseTests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -42,6 +48,7 @@
 			isa = PBXGroup;
 			children = (
 				7F37E92630D40ED1006A0079 /* rentwise_iOS.app */,
+				7F37E96130D40ED1006A0079 /* RentwiseTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -71,7 +78,47 @@
 			productReference = 7F37E92630D40ED1006A0079 /* rentwise_iOS.app */;
 			productType = "com.apple.product-type.application";
 		};
+		7F37E96030D40ED1006A0079 /* RentwiseTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7F37E96530D40ED4006A0079 /* Build configuration list for PBXNativeTarget "RentwiseTests" */;
+			buildPhases = (
+				7F37E96330D40ED1006A0079 /* Sources */,
+				7F37E96430D40ED1006A0079 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7F37E96930D40ED1006A0079 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				7F37E96230D40ED1006A0079 /* RentwiseTests */,
+			);
+			name = RentwiseTests;
+			packageProductDependencies = (
+			);
+			productName = RentwiseTests;
+			productReference = 7F37E96130D40ED1006A0079 /* RentwiseTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
+
+/* Begin PBXContainerItemProxy section */
+		7F37E96830D40ED1006A0079 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7F37E91E30D40ED1006A0079 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7F37E92530D40ED1006A0079;
+			remoteInfo = rentwise_iOS;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXTargetDependency section */
+		7F37E96930D40ED1006A0079 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7F37E92530D40ED1006A0079 /* rentwise_iOS */;
+			targetProxy = 7F37E96830D40ED1006A0079 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXProject section */
 		7F37E91E30D40ED1006A0079 /* Project object */ = {
@@ -83,6 +130,10 @@
 				TargetAttributes = {
 					7F37E92530D40ED1006A0079 = {
 						CreatedOnToolsVersion = 26.3;
+					};
+					7F37E96030D40ED1006A0079 = {
+						CreatedOnToolsVersion = 26.3;
+						TestTargetID = 7F37E92530D40ED1006A0079;
 					};
 				};
 			};
@@ -101,6 +152,7 @@
 			projectRoot = "";
 			targets = (
 				7F37E92530D40ED1006A0079 /* rentwise_iOS */,
+				7F37E96030D40ED1006A0079 /* RentwiseTests */,
 			);
 		};
 /* End PBXProject section */
@@ -123,7 +175,24 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		7F37E96330D40ED1006A0079 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		7F37E96430D40ED1006A0079 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
 		7F37E93130D40ED4006A0079 /* Debug */ = {
@@ -274,7 +343,6 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
@@ -307,11 +375,49 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		7F37E96630D40ED4006A0079 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 64BX52V968;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "ssuarez.rentwise-iOSTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/rentwise_iOS.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/rentwise_iOS";
+			};
+			name = Debug;
+		};
+		7F37E96730D40ED4006A0079 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 64BX52V968;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "ssuarez.rentwise-iOSTests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/rentwise_iOS.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/rentwise_iOS";
+				VALIDATE_PRODUCT = YES;
 			};
 			name = Release;
 		};
@@ -332,6 +438,15 @@
 			buildConfigurations = (
 				7F37E93430D40ED4006A0079 /* Debug */,
 				7F37E93530D40ED4006A0079 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7F37E96530D40ED4006A0079 /* Build configuration list for PBXNativeTarget "RentwiseTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7F37E96630D40ED4006A0079 /* Debug */,
+				7F37E96730D40ED4006A0079 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

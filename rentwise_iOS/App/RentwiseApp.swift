@@ -2,15 +2,17 @@ import SwiftUI
 
 @main
 struct RentwiseApp: App {
-    private let dependencies = AppDependencies.configure()
+    private let services = AppServices.configure()
     @State private var coordinator = RootCoordinator()
 
     var body: some Scene {
         WindowGroup {
             RootView()
-                .environment(\.appConfiguration, dependencies.configuration)
-                .environment(\.analyticsService, dependencies.analytics)
-                .environment(\.keyValueStore, dependencies.keyValueStore)
+                .environment(\.appConfiguration, services.configuration)
+                .environment(\.analyticsService, services.analytics)
+                .environment(\.keyValueStore, services.keyValueStore)
+                .environment(\.propertyRepository, services.propertyRepository)
+                .environment(\.searchPreferencesRepository, services.searchPreferencesRepository)
                 .environment(coordinator)
                 .tint(.rwAccent)
         }

@@ -1,6 +1,13 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "common.ok" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "OK" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "OK" } }
+      }
+    },
     "chip.price" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -106,6 +113,209 @@
         "es" : { "stringUnit" : { "state" : "translated", "value" : "Se produjo un error de red. Comprueba tu conexión." } }
       }
     },
+    "persistence.error.corrupted" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Stored data is corrupted (%@)." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Los datos almacenados están corruptos (%@)." } }
+      }
+    },
+    "persistence.error.notFound" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Property not found (%@)." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Propiedad no encontrada (%@)." } }
+      }
+    },
+    "preferences.field.airConditioning" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Air conditioning required" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Aire acondicionado obligatorio" } }
+      }
+    },
+    "preferences.field.city" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "City" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Ciudad" } }
+      }
+    },
+    "preferences.field.districts" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Preferred districts (comma separated)" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Barrios preferidos (separados por comas)" } }
+      }
+    },
+    "preferences.field.garage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Garage required" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Garaje obligatorio" } }
+      }
+    },
+    "preferences.field.longTerm" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Long-term rental preferred" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Alquiler de larga duración preferido" } }
+      }
+    },
+    "preferences.field.maxRent" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Max monthly rent (€)" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Renta mensual máxima (€)" } }
+      }
+    },
+    "preferences.field.minBedrooms %lld" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Min bedrooms: %lld" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Dormitorios mínimos: %lld" } }
+      }
+    },
+    "preferences.field.minSurface" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Min surface (m²)" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Superficie mínima (m²)" } }
+      }
+    },
+    "preferences.field.notes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Other requirements…" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Otros requisitos…" } }
+      }
+    },
+    "preferences.field.pets" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Pets" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Mascotas" } }
+      }
+    },
+    "preferences.field.terrace" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Terrace or balcony preferred" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Terraza o balcón preferido" } }
+      }
+    },
+    "preferences.pets.indifferent" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Indifferent" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Indiferente" } }
+      }
+    },
+    "preferences.pets.notRequired" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Not allowed" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "No se admiten" } }
+      }
+    },
+    "preferences.pets.required" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Required" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Necesarias" } }
+      }
+    },
+    "preferences.save" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Save" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Guardar" } }
+      }
+    },
+    "preferences.saved.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Preferences saved" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Preferencias guardadas" } }
+      }
+    },
+    "preferences.section.budget" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Budget & size" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Presupuesto y tamaño" } }
+      }
+    },
+    "preferences.section.location" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Location" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Ubicación" } }
+      }
+    },
+    "preferences.section.mandatory" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Mandatory requirements" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Requisitos obligatorios" } }
+      }
+    },
+    "preferences.section.mandatory.footer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Listings that fail these requirements will be filtered out before AI analysis." } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Los anuncios que no cumplan estos requisitos se filtrarán antes del análisis con IA." } }
+      }
+    },
+    "preferences.section.niceToHave" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Nice to have" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Preferencias (no obligatorio)" } }
+      }
+    },
+    "preferences.section.notes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Notes" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Notas" } }
+      }
+    },
+    "preferences.section.type" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Property type" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Tipo de vivienda" } }
+      }
+    },
+    "property.type.apartment" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Apartment" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Piso" } }
+      }
+    },
+    "property.type.house" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "House" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Casa" } }
+      }
+    },
+    "property.type.penthouse" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Penthouse" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Ático" } }
+      }
+    },
+    "property.type.studio" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Studio" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Estudio" } }
+      }
+    },
     "score.level.excellent" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -132,6 +342,20 @@
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Low" } },
         "es" : { "stringUnit" : { "state" : "translated", "value" : "Bajo" } }
+      }
+    },
+    "screen.favorites.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Favorites" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Favoritos" } }
+      }
+    },
+    "screen.preferences.title" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Preferences" } },
+        "es" : { "stringUnit" : { "state" : "translated", "value" : "Preferencias" } }
       }
     },
     "tab.dashboard" : {
