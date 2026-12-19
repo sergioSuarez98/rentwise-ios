@@ -26,6 +26,10 @@ rentwise_iOS/
   Support/        # Mocks (centralized) — all in-memory/no-op/log doubles live here
 ```
 
+### Dependency wiring: every environment entry is injected in `RentwiseApp`
+
+`AppServices.configure()` builds the concrete services and `RentwiseApp` injects each one with `.environment(\.key, …)`. **Every new `@Entry` in `EnvironmentKeys.swift` must be injected there** — an entry that is not injected silently falls back to its default (a mock), which reads as a no-op feature with no error. This exact bug shipped with the URL import (the app ran with `MockURLImportService` instead of the real service).
+
 ### Navigation: root + one coordinator per feature flow
 
 Navigation follows a **root coordinator + child coordinators per flow** model:
