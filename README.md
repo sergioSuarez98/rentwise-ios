@@ -1,0 +1,56 @@
+# Rentwise
+
+Native iOS (Swift/SwiftUI) AI rental discovery assistant for the Spanish rental market. Import listings, track them through a pipeline (new → contacted → visited → rented), and get an AI-assisted score against your search preferences.
+
+**Status:** Phase 2 of 9 (domain + persistence merged; property feed coming next).
+
+## Stack
+
+- **Swift / SwiftUI**, iOS 17+, `@Observable` + Swift Concurrency (MainActor-by-default module)
+- **MVVM + Clean Architecture** (Domain / Data / Features / App layers, use-case driven)
+- **SwiftData** persistence, protocol-oriented repositories
+- **Swappable AI provider** (`AIProvider`: real adapters + `MockAIProvider` — the app is fully demoable without API keys)
+- Swift Testing for unit tests
+
+## Architecture
+
+Dependencies point inward: `Features → Domain ← Data`, with use cases at the domain boundary and the composition root in `App/`.
+
+```text
+rentwise_iOS/
+  App/            # Composition root, RootView, RootCoordinator, DI (Environment @Entry)
+  Core/           # DesignSystem, Analytics protocol, Networking, Logging, KeyValueStore protocol
+  Domain/         # Pure models (Property, SearchPreferences), repository protocols, use cases
+  Data/           # SwiftData entities, mappers, repository implementations
+  Features/       # One folder per feature (MVVM: View + ViewModel), Shared/ for cross-feature presentation
+  Support/        # Mocks (centralized) — all in-memory/no-op/log doubles live here
+```
+
+### Navigation: root + one coordinator per feature flow
+
+Navigation follows a **root coordinator + child coordinators per flow** model:
+
+- `RootCoordinator` owns only tab selection and the list of child flow coordinators. It never decides feature navigation.
+- Each feature with a real multi-screen flow gets its own coordinator (e.g. `DashboardCoordinator` for feed → detail → import sheet). It owns its `NavigationPath`, its destination `enum` (Hashable value types), and retains its children.
+- Tabs with a single screen (today: Preferences) keep their path at the root until they grow a real flow — no ceremony coordinators.
+- ViewModels receive **navigation closures** (`onPropertyTapped: (UUID) -> Void`), never a coordinator reference.
+- Detail screens are shared across flows (Dashboard and Favorites push the same destination; each coordinator owns its own path).
+
+Rollout: Phase 3 introduces `DashboardCoordinator`; Favorites gets one when its list is real; deep links / Share Extension (Phase 9) enter through the root and dispatch to the matching tab coordinator.
+
+## Conventions
+
+- **No hardcoded user-facing strings, colors or secrets.** All strings live in `Localizable.xcstrings` (EN/ES), design tokens in `Core/DesignSystem/`, configuration in `Configuration/Rentwise.xcconfig` (secrets stay out of the repo via `Secrets.xcconfig`, gitignored).
+- **All mocks/test doubles are centralized in `Support/Mocks/`** — never scattered through Core or feature folders.
+- **MVVM**: ViewModels hold explicit state (including effect state like `SaveState`), load data from `.task`/intent methods — never in `init` (SwiftData fetches during view construction trap on iOS).
+- **Mappers fail loudly**: unknown raw values from persistence throw instead of silently coercing.
+- Gitflow: `main` ← `develop` ← `feature/*`, Conventional Commits, PRs merged with merge commits.
+
+## Building
+
+```bash
+xcodebuild -project rentwise_iOS.xcodeproj -scheme rentwise_iOS \
+  -destination 'platform=iOS Simulator,name=iPhone 17' build   # or: test
+```
+
+Open `rentwise_iOS.xcodeproj` in Xcode 16+ and run — no API keys or extra setup required (the app runs fully on local storage and mock AI).
