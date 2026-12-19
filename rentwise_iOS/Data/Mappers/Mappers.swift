@@ -59,6 +59,7 @@ enum PropertyMapper {
             notes: entity.notes,
             isFavorite: entity.isFavorite,
             status: status,
+            score: entity.score,
             createdAt: entity.createdAt,
             updatedAt: entity.updatedAt
         )
@@ -87,6 +88,7 @@ enum PropertyMapper {
             notes: model.notes,
             isFavorite: model.isFavorite,
             statusRaw: model.status.rawValue,
+            score: model.score,
             createdAt: model.createdAt,
             updatedAt: model.updatedAt
         )
@@ -156,10 +158,10 @@ enum PersistenceError: Error, LocalizedError {
     var errorDescription: String? {
         switch self {
         case .corruptedData(let detail):
-            String(localized: "persistence.error.corrupted",
+            String(localized: "persistence_error_corrupted",
                    defaultValue: "Stored data is corrupted (\(detail)).")
         case .propertyNotFound(let id):
-            String(localized: "persistence.error.notFound",
+            String(localized: "persistence_error_notFound",
                    defaultValue: "Property not found (\(id.uuidString)).")
         }
     }

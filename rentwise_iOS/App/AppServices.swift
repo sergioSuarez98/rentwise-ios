@@ -11,6 +11,7 @@ struct AppServices {
     let keyValueStore: any KeyValueStore
     let propertyRepository: any PropertyRepository
     let searchPreferencesRepository: any SearchPreferencesRepository
+    let urlImportService: any URLImportService
 
     static func configure() -> AppServices {
         let configuration = AppConfiguration()
@@ -25,6 +26,13 @@ struct AppServices {
             #endif
         }
         let persistence = PersistenceController()
+        let repositoryContext = persistence.repositoryContext
+
+        let propertyRepository = SwiftDataPropertyRepository(modelContext: repositoryContext)
+        #if DEBUG
+        // Demo dataset so the feed is never empty during development.
+        DemoContent.seedIfNeeded(repository: propertyRepository)
+        #endif
 
         RWLog.debug(RWLog.app, "App services configured. AI provider: \(configuration.aiProviderType). Analytics enabled: \(configuration.isFirebaseAnalyticsEnabled)")
 
@@ -32,8 +40,9 @@ struct AppServices {
             configuration: configuration,
             analytics: analytics,
             keyValueStore: UserDefaultsKeyValueStore(),
-            propertyRepository: SwiftDataPropertyRepository(modelContext: persistence.mainContext),
-            searchPreferencesRepository: SwiftDataSearchPreferencesRepository(modelContext: persistence.mainContext)
+            propertyRepository: propertyRepository,
+            searchPreferencesRepository: SwiftDataSearchPreferencesRepository(modelContext: repositoryContext),
+            urlImportService: URLImportServiceImpl()
         )
     }
 }

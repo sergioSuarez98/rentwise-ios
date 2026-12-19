@@ -13,6 +13,7 @@ struct RentwiseApp: App {
                 .environment(\.keyValueStore, services.keyValueStore)
                 .environment(\.propertyRepository, services.propertyRepository)
                 .environment(\.searchPreferencesRepository, services.searchPreferencesRepository)
+                .environment(\.urlImportService, services.urlImportService)
                 .environment(coordinator)
                 .tint(.rwAccent)
         }

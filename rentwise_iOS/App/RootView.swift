@@ -3,23 +3,28 @@ import SwiftUI
 /// Root view: tab bar + per-tab NavigationStack driven by RootCoordinator.
 struct RootView: View {
     @Environment(RootCoordinator.self) private var coordinator
+    @Environment(\.propertyRepository) private var propertyRepository
     @Environment(\.searchPreferencesRepository) private var searchPreferencesRepository
     @Environment(\.analyticsService) private var analyticsService
 
     var body: some View {
         @Bindable var coordinator = coordinator
+        @Bindable var dashboard = coordinator.dashboard
 
         TabView(selection: $coordinator.selectedTab) {
-            NavigationStack(path: $coordinator.dashboardPath) {
-                DashboardView()
+            NavigationStack(path: $dashboard.path) {
+                DashboardView(
+                    coordinator: dashboard,
+                    repository: propertyRepository
+                )
             }
-            .tabItem { Label("tab.dashboard", systemImage: "house.fill") }
+            .tabItem { Label("tab_dashboard", systemImage: "house.fill") }
             .tag(RootCoordinator.Tab.dashboard)
 
             NavigationStack(path: $coordinator.favoritesPath) {
                 FavoritesPlaceholderView()
             }
-            .tabItem { Label("tab.favorites", systemImage: "heart") }
+            .tabItem { Label("tab_favorites", systemImage: "heart") }
             .tag(RootCoordinator.Tab.favorites)
 
             NavigationStack(path: $coordinator.preferencesPath) {
@@ -28,7 +33,7 @@ struct RootView: View {
                     analytics: analyticsService
                 )
             }
-            .tabItem { Label("tab.preferences", systemImage: "slider.horizontal.3") }
+            .tabItem { Label("tab_preferences", systemImage: "slider.horizontal.3") }
             .tag(RootCoordinator.Tab.preferences)
         }
     }
@@ -38,9 +43,9 @@ private struct FavoritesPlaceholderView: View {
     var body: some View {
         EmptyStateView(
             systemImage: "heart",
-            title: "empty.favorites.title",
-            message: "empty.favorites.message"
+            title: "empty_favorites_title",
+            message: Text("empty_favorites_message")
         )
-        .navigationTitle("screen.favorites.title")
+        .navigationTitle("screen_favorites_title")
     }
 }

@@ -2,7 +2,7 @@
 
 Native iOS (Swift/SwiftUI) AI rental discovery assistant for the Spanish rental market. Import listings, track them through a pipeline (new → contacted → visited → rented), and get an AI-assisted score against your search preferences.
 
-**Status:** Phase 2 of 9 (domain + persistence merged; property feed coming next).
+**Status:** Phase 3 of 9 (property feed, detail and URL import; deterministic filtering coming next).
 
 ## Stack
 
@@ -26,6 +26,10 @@ rentwise_iOS/
   Support/        # Mocks (centralized) — all in-memory/no-op/log doubles live here
 ```
 
+### Dependency wiring: every environment entry is injected in `RentwiseApp`
+
+`AppServices.configure()` builds the concrete services and `RentwiseApp` injects each one with `.environment(\.key, …)`. **Every new `@Entry` in `EnvironmentKeys.swift` must be injected there** — an entry that is not injected silently falls back to its default (a mock), which reads as a no-op feature with no error. This exact bug shipped with the URL import (the app ran with `MockURLImportService` instead of the real service).
+
 ### Navigation: root + one coordinator per feature flow
 
 Navigation follows a **root coordinator + child coordinators per flow** model:
@@ -40,11 +44,15 @@ Rollout: Phase 3 introduces `DashboardCoordinator`; Favorites gets one when its 
 
 ## Conventions
 
-- **No hardcoded user-facing strings, colors or secrets.** All strings live in `Localizable.xcstrings` (EN/ES), design tokens in `Core/DesignSystem/`, configuration in `Configuration/Rentwise.xcconfig` (secrets stay out of the repo via `Secrets.xcconfig`, gitignored).
+- **No hardcoded user-facing strings, colors or secrets.** All strings live in `Localizable.xcstrings` (EN/ES) with snake_case keys separated by underscores (`import_title`, `property_status_new` — never dots), design tokens in `Core/DesignSystem/`, configuration in `Configuration/Rentwise.xcconfig` (secrets stay out of the repo via `Secrets.xcconfig`, gitignored).
 - **All mocks/test doubles are centralized in `Support/Mocks/`** — never scattered through Core or feature folders.
 - **MVVM**: ViewModels hold explicit state (including effect state like `SaveState`), load data from `.task`/intent methods — never in `init` (SwiftData fetches during view construction trap on iOS).
 - **Mappers fail loudly**: unknown raw values from persistence throw instead of silently coercing.
 - Gitflow: `main` ← `develop` ← `feature/*`, Conventional Commits, PRs merged with merge commits.
+
+## Deferred decisions
+
+- **MapKit geocoding** (`CLGeocoder`/`MKLocalSearch`): deferred until there is a consumer for coordinates (map in the property detail, or Phase 8 neighborhood price analysis). When adopted: a protocol-backed `GeocodeService` resolving coordinates at save time, persisted on the model, never blocking the import flow on failure. The city currently comes from the portal title's last segment (e.g. "Alquiler de piso en …, Zaragoza").
 
 ## Building
 

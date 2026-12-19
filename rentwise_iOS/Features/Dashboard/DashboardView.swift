@@ -1,73 +1,107 @@
 import SwiftUI
 
-/// Dashboard: placeholder screen for Phase 1 that exercises the design
-/// system (tokens, cards, chips, score pill) with demo data.
-/// It will be replaced by the real property feed in Phase 3.
+/// Dashboard tab: the property feed. Navigation (detail push, import sheet)
+/// is owned by `DashboardCoordinator`.
 struct DashboardView: View {
-    private let demoListings = DemoContent.listings
+    private let coordinator: DashboardCoordinator
+    @State private var viewModel: DashboardViewModel
+
+    init(
+        coordinator: DashboardCoordinator,
+        repository: any PropertyRepository
+    ) {
+        self.coordinator = coordinator
+        _viewModel = State(initialValue: DashboardViewModel(repository: repository))
+    }
 
     var body: some View {
+        @Bindable var coordinator = coordinator
+
         ScrollView {
-            VStack(alignment: .leading, spacing: RWSpacing.l) {
-                Text("dashboard.subtitle")
-                    .font(.rwMeta)
-                    .foregroundStyle(.rwTextSecondary)
-
-                chipsRow
-
-                ForEach(demoListings) { listing in
-                    DemoPropertyCard(price: listing.price, score: listing.score)
+            LazyVStack(spacing: RWSpacing.m) {
+                switch viewModel.state {
+                case .idle, .loading:
+                    ProgressView()
+                        .padding(.top, RWSpacing.xxl)
+                case .failed(let message):
+                    errorState(message)
+                case .loaded:
+                    if viewModel.cards.isEmpty {
+                        emptyState
+                    } else {
+                        feed
+                    }
                 }
             }
             .padding(.horizontal, RWSpacing.l)
+            .padding(.vertical, RWSpacing.l)
         }
         .background(.rwSurface)
         .navigationTitle("Rentwise")
-    }
-
-    private var chipsRow: some View {
-        HStack(spacing: RWSpacing.s) {
-            FilterChip(title: "chip.score", isSelected: true, action: {})
-            FilterChip(title: "chip.price", isSelected: false, action: {})
-            FilterChip(title: "chip.recent", isSelected: false, action: {})
-        }
-    }
-}
-
-private struct DemoPropertyCard: View {
-    let price: String
-    let score: Int
-
-    var body: some View {
-        HStack(spacing: RWSpacing.m) {
-            // Icon-only placeholder: its size derives from the font, so it
-            // adapts to Dynamic Type and different device sizes.
-            Image(systemName: "house")
-                .font(.rwTitle)
-                .foregroundStyle(.rwTextSecondary)
-                .padding(RWSpacing.m)
-                .background(.rwSurfaceMuted, in: .rect(cornerRadius: RWRadius.badge))
-
-            VStack(alignment: .leading, spacing: RWSpacing.xs) {
-                Text(price)
-                    .font(.rwPrice)
-                    .foregroundStyle(.rwTextPrimary)
-                Text("dashboard.demo.meta")
-                    .font(.rwMeta)
-                    .foregroundStyle(.rwTextSecondary)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button {
+                    coordinator.showImport()
+                } label: {
+                    Image(systemName: "plus")
+                }
+                .accessibilityLabel(Text("feed_import_accessibility"))
             }
-
-            Spacer()
-
-            ScorePill(score: score)
         }
-        .padding(RWSpacing.m)
-        .rwCardStyle()
+        .sheet(item: $coordinator.activeSheet) { sheet in
+            switch sheet {
+            case .importProperty:
+                ImportPropertyView(onComplete: { propertyID in
+                    coordinator.didImportProperty(id: propertyID)
+                })
+            }
+        }
+        .navigationDestination(for: DashboardCoordinator.Destination.self) { destination in
+            switch destination {
+            case .detail(let propertyID):
+                PropertyDetailView(propertyID: propertyID)
+            }
+        }
+        .task {
+            viewModel.load()
+        }
+        .refreshable {
+            viewModel.refresh()
+        }
     }
-}
 
-#Preview {
-    NavigationStack {
-        DashboardView()
+    private var feed: some View {
+        ForEach(viewModel.cards) { card in
+            Button {
+                coordinator.showDetail(id: card.id)
+            } label: {
+                PropertyCardView(card: card)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    private var emptyState: some View {
+        EmptyStateView(
+            systemImage: "house",
+            title: "feed_empty_title",
+            message: Text("feed_empty_message")
+        )
+        .padding(.top, RWSpacing.xxl)
+    }
+
+    private func errorState(_ message: String) -> some View {
+        VStack(spacing: RWSpacing.m) {
+            EmptyStateView(
+                systemImage: "exclamationmark.triangle",
+                title: "feed_error_title",
+                message: Text(verbatim: message)
+            )
+            Button("feed_error_retry") {
+                viewModel.refresh()
+            }
+            .buttonStyle(.borderedProminent)
+        }
+        .padding(.top, RWSpacing.xxl)
     }
 }
