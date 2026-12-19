@@ -39,4 +39,11 @@ final class PersistenceController {
     var mainContext: ModelContext {
         container.mainContext
     }
+
+    /// A dedicated context for the app's repositories. Unlike
+    /// `container.mainContext`, it is not bound to SwiftData's main-actor
+    /// machinery, which traps when fetched from inside SwiftUI's render
+    /// lifecycle on iOS 26. All repository access is serialized on the
+    /// main actor, so a single shared context is safe.
+    lazy var repositoryContext: ModelContext = ModelContext(container)
 }

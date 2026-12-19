@@ -34,6 +34,32 @@ struct ToggleFavoriteUseCase {
     }
 }
 
+/// Returns a single stored property by id.
+struct FetchPropertyUseCase {
+    private let repository: any PropertyRepository
+
+    init(repository: any PropertyRepository) {
+        self.repository = repository
+    }
+
+    func execute(id: UUID) throws -> Property? {
+        try repository.fetch(id: id)
+    }
+}
+
+/// Persists a property (insert or update).
+struct SavePropertyUseCase {
+    private let repository: any PropertyRepository
+
+    init(repository: any PropertyRepository) {
+        self.repository = repository
+    }
+
+    func execute(_ property: Property) throws {
+        try repository.save(property)
+    }
+}
+
 /// Moves a property through the tracking pipeline, based on its persisted
 /// state (consistent with `ToggleFavoriteUseCase`: the snapshot passed by the
 /// caller is only used to look the property up, never to overwrite fields).

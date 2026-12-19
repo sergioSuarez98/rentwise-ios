@@ -3,15 +3,20 @@ import SwiftUI
 /// Root view: tab bar + per-tab NavigationStack driven by RootCoordinator.
 struct RootView: View {
     @Environment(RootCoordinator.self) private var coordinator
+    @Environment(\.propertyRepository) private var propertyRepository
     @Environment(\.searchPreferencesRepository) private var searchPreferencesRepository
     @Environment(\.analyticsService) private var analyticsService
 
     var body: some View {
         @Bindable var coordinator = coordinator
+        @Bindable var dashboard = coordinator.dashboard
 
         TabView(selection: $coordinator.selectedTab) {
-            NavigationStack(path: $coordinator.dashboardPath) {
-                DashboardView()
+            NavigationStack(path: $dashboard.path) {
+                DashboardView(
+                    coordinator: dashboard,
+                    repository: propertyRepository
+                )
             }
             .tabItem { Label("tab.dashboard", systemImage: "house.fill") }
             .tag(RootCoordinator.Tab.dashboard)
@@ -39,7 +44,7 @@ private struct FavoritesPlaceholderView: View {
         EmptyStateView(
             systemImage: "heart",
             title: "empty.favorites.title",
-            message: "empty.favorites.message"
+            message: Text("empty.favorites.message")
         )
         .navigationTitle("screen.favorites.title")
     }
