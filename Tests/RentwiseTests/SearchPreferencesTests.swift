@@ -8,7 +8,7 @@ struct SearchPreferencesTests {
     private func makePreferences(
         city: String = "Madrid",
         maxRent: Double? = 1500,
-        garage: Bool = true
+        featureRequirements: [FeatureRequirementKey: FeatureRequirement] = [.garage: .required]
     ) -> SearchPreferences {
         SearchPreferences(
             city: city,
@@ -17,11 +17,8 @@ struct SearchPreferencesTests {
             minBedrooms: 2,
             minSurfaceArea: 70,
             propertyTypes: [.apartment, .penthouse],
-            requiresGarage: garage,
-            requiresAirConditioning: false,
+            featureRequirements: featureRequirements,
             petsRequired: nil,
-            prefersTerrace: true,
-            prefersLongTerm: true,
             additionalRequirements: "Luminoso"
         )
     }
@@ -89,11 +86,30 @@ struct SearchPreferencesTests {
             minBedrooms: 0,
             minSurfaceArea: nil,
             propertyTypesRaw: [],
-            requiresGarage: false,
-            requiresAirConditioning: false,
+            featureRequirementsRaw: [:],
             petsRequiredRaw: "maybe",
-            prefersTerrace: false,
-            prefersLongTerm: false,
+            additionalRequirements: ""
+        ))
+
+        let repository = SwiftDataSearchPreferencesRepository(modelContext: context)
+        #expect(throws: PersistenceError.self) {
+            try repository.load()
+        }
+    }
+
+    @Test("Unknown feature requirement raw values fail loudly")
+    func corruptedFeatureRequirementFailsLoudly() throws {
+        let persistence = PersistenceController(inMemory: true)
+        let context = persistence.mainContext
+        context.insert(SearchPreferencesEntity(
+            city: "Madrid",
+            preferredDistricts: [],
+            maxMonthlyRent: nil,
+            minBedrooms: 0,
+            minSurfaceArea: nil,
+            propertyTypesRaw: [],
+            featureRequirementsRaw: ["garage": "sometimes"],
+            petsRequiredRaw: nil,
             additionalRequirements: ""
         ))
 
