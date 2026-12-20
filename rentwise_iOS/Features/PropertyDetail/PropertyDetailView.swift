@@ -87,7 +87,7 @@ struct PropertyDetailView: View {
                     image.resizable().aspectRatio(contentMode: .fill)
                 default:
                     Image(systemName: "house")
-                        .font(.rwScreenTitle)
+                        .font(.rwTitle)
                         .foregroundStyle(.rwTextSecondary)
                         .frame(maxWidth: .infinity, minHeight: 180)
                         .background(.rwSurfaceMuted, in: .rect(cornerRadius: RWRadius.card))
@@ -102,7 +102,7 @@ struct PropertyDetailView: View {
             }
 
             Text(data.title)
-                .font(.rwTitle)
+                .font(.rwHeadline)
                 .foregroundStyle(.rwTextPrimary)
             Text(data.priceText)
                 .font(.rwPrice)
@@ -145,7 +145,7 @@ struct PropertyDetailView: View {
     private func matchChecklist(_ data: PropertyDetailViewData) -> some View {
         VStack(alignment: .leading, spacing: RWSpacing.s) {
             Text("property_detail_section_match")
-                .font(.rwTitle)
+                .font(.rwSectionTitle)
                 .foregroundStyle(.rwTextPrimary)
             ForEach(data.matchChecks, id: \.self) { check in
                 HStack {
@@ -190,7 +190,7 @@ struct PropertyDetailView: View {
     private func characteristics(_ data: PropertyDetailViewData) -> some View {
         VStack(alignment: .leading, spacing: RWSpacing.s) {
             Text("property_detail_section_characteristics")
-                .font(.rwTitle)
+                .font(.rwSectionTitle)
                 .foregroundStyle(.rwTextPrimary)
             ForEach(data.characteristics, id: \.label) { characteristic in
                 HStack {
@@ -211,7 +211,7 @@ struct PropertyDetailView: View {
     private func notesSection(_ notes: String) -> some View {
         VStack(alignment: .leading, spacing: RWSpacing.s) {
             Text("property_detail_section_notes")
-                .font(.rwTitle)
+                .font(.rwSectionTitle)
                 .foregroundStyle(.rwTextPrimary)
             Text(notes)
                 .font(.rwBody)

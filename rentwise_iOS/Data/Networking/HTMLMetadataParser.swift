@@ -12,6 +12,8 @@ enum HTMLMetadataParser {
             title: title,
             monthlyRent: extractPrice(html),
             city: extractCity(fromTitle: title),
+            surfaceArea: extractSurfaceArea(html),
+            bedrooms: extractBedrooms(html),
             imageURL: extractMetaProperty(html, "og:image").flatMap(URL.init(string:)),
             originalURL: sourceURL
         )
@@ -124,6 +126,57 @@ enum HTMLMetadataParser {
             text = text.replacing(".", with: "")
         }
         return Double(text)
+    }
+
+    // MARK: - Surface & bedrooms
+
+    /// Extracts the surface in m². Structured data first (JSON-LD), then
+    /// visible text like "85 m²". Price-per-m² values ("21,33 €/m²") never
+    /// match: the digits there are not adjacent to the m² token. The
+    /// leading/trailing digit guards keep "2500 m²" from matching "500".
+    static func extractSurfaceArea(_ html: String) -> Double? {
+        // 1. JSON-LD floorSize block: "floorSize": {"@type": "FloorSize", "value": "85"}
+        if let match = firstMatch(
+            pattern: #"\"floorSize\"\s*:\s*\{[^}]*\"value\"\s*:\s*\"?([0-9]+(?:[.,][0-9]+)?)\"?"#,
+            in: html
+        ), let value = parseSpanishNumber(match), isValidSurface(value) {
+            return value
+        }
+        // 2. JSON-LD surfaceArea: "surfaceArea": "85" / "surfaceArea": 85
+        if let match = firstMatch(pattern: #"\"surfaceArea\"\s*:\s*\"?([0-9]+(?:[.,][0-9]+)?)\"?"#, in: html),
+           let value = parseSpanishNumber(match), isValidSurface(value) {
+            return value
+        }
+        // 3. Visible text: "85 m²" / "85 m2".
+        guard let match = firstMatch(
+            pattern: #"(?<![0-9])([0-9]{2,3}(?:[.,][0-9])?)(?![0-9])\s*m[²2]"#,
+            in: html
+        ), let value = parseSpanishNumber(match), isValidSurface(value) else {
+            return nil
+        }
+        return value
+    }
+
+    /// Extracts the bedroom count. Structured data only: visible text is
+    /// too ambiguous ("hab", "dormitorios", room counts of buildings…).
+    static func extractBedrooms(_ html: String) -> Int? {
+        let patterns = [
+            #"\"numberOfRooms\"\s*:\s*\"?([0-9]+)"?"#,
+            #"\"numberOfRooms\"\s*:\s*\{[^}]*\"value\"\s*:\s*\"?([0-9]+)"?"#,
+            #"\"bedrooms\"\s*:\s*\"?([0-9]+)"?"#
+        ]
+        for pattern in patterns {
+            if let match = firstMatch(pattern: pattern, in: html), let rooms = Int(match), rooms <= 20 {
+                return rooms
+            }
+        }
+        return nil
+    }
+
+    /// Sanity bounds for a surface value: filters stray matches like
+    /// "0 m²" or thousand-scale numbers that are not surfaces.
+    private static func isValidSurface(_ value: Double) -> Bool {
+        value >= 10 && value <= 1000
     }
 
     // MARK: - Generic extraction

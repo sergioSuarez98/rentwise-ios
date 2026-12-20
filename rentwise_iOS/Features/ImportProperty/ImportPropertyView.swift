@@ -94,6 +94,10 @@ struct ImportPropertyView: View {
                     TextField("import_field_city", text: $viewModel.cityText)
                     TextField("import_field_rent", text: $viewModel.rentText)
                         .keyboardType(.decimalPad)
+                    TextField("import_field_surface", text: $viewModel.surfaceAreaText)
+                        .keyboardType(.decimalPad)
+                    TextField("import_field_bedrooms", text: $viewModel.bedroomsText)
+                        .keyboardType(.numberPad)
                 }
 
                 Section {

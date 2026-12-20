@@ -9,6 +9,12 @@ extension Font {
     /// Card/section titles.
     static let rwTitle = Font.title3.weight(.semibold)
 
+    /// Emphasized inline titles (property name in detail, alert titles).
+    static let rwHeadline = Font.headline.weight(.semibold)
+
+    /// Small section headers inside detail cards.
+    static let rwSectionTitle = Font.subheadline.weight(.semibold)
+
     /// Prices and other prominent figures.
     static let rwPrice = Font.title2.weight(.bold)
 

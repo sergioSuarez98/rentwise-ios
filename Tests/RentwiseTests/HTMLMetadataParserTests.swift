@@ -135,4 +135,63 @@ struct HTMLMetadataParserTests {
             #expect(draft.monthlyRent == nil)
         }
     }
+
+    // MARK: - Surface
+
+    @Test("extracts surface from JSON-LD floorSize (Idealista style)")
+    func surfaceFromJSONLDFloorSize() {
+        let html = #"{"@type":"Apartment","floorSize":{"@type":"QuantitativeValue","value":85},"numberOfRooms":3}"#
+
+        let draft = HTMLMetadataParser.parse(html: html, sourceURL: sourceURL)
+
+        #expect(draft.surfaceArea == 85)
+        #expect(draft.bedrooms == 3)
+    }
+
+    @Test("extracts surface from JSON-LD surfaceArea")
+    func surfaceFromJSONLDSurfaceArea() {
+        let draft = HTMLMetadataParser.parse(
+            html: #"{"@type":"Apartment","surfaceArea":"72"}"#,
+            sourceURL: sourceURL
+        )
+
+        #expect(draft.surfaceArea == 72)
+    }
+
+    @Test("extracts surface from visible text (85 m² / 90 m2)")
+    func surfaceFromVisibleText() {
+        #expect(HTMLMetadataParser.extractSurfaceArea("<p>85 m² construidos</p>") == 85)
+        #expect(HTMLMetadataParser.extractSurfaceArea("<p>90 m2 útiles</p>") == 90)
+    }
+
+    @Test("does not pick price-per-m² as surface")
+    func ignoresPricePerSquareMeter() {
+        #expect(HTMLMetadataParser.extractSurfaceArea("<p>21,33 €/m²</p>") == nil)
+        #expect(HTMLMetadataParser.extractSurfaceArea("<p>1.600 €/mes · 21 €/m2</p>") == nil)
+    }
+
+    @Test("rejects implausible surface values")
+    func rejectsImplausibleSurfaces() {
+        #expect(HTMLMetadataParser.extractSurfaceArea("<p>5 m²</p>") == nil)
+        #expect(HTMLMetadataParser.extractSurfaceArea("<p>2500 m²</p>") == nil)
+        #expect(HTMLMetadataParser.extractSurfaceArea("<p>área total</p>") == nil)
+    }
+
+    // MARK: - Bedrooms
+
+    @Test("extracts bedrooms from JSON-LD numberOfRooms variants")
+    func bedroomsFromJSONLD() {
+        #expect(HTMLMetadataParser.extractBedrooms(#"{"numberOfRooms":3}"#) == 3)
+        #expect(HTMLMetadataParser.extractBedrooms(#"{"numberOfRooms":"2"}"#) == 2)
+        #expect(HTMLMetadataParser.extractBedrooms(
+            #"{"numberOfRooms":{"@type":"QuantitativeValue","value":"4"}}"#
+        ) == 4)
+        #expect(HTMLMetadataParser.extractBedrooms(#"{"bedrooms":1}"#) == 1)
+    }
+
+    @Test("bedrooms stays nil without structured data (visible text too ambiguous)")
+    func bedroomsNilWithoutStructuredData() {
+        #expect(HTMLMetadataParser.extractBedrooms("<p>3 habitaciones</p>") == nil)
+        #expect(HTMLMetadataParser.extractBedrooms(#"{"numberOfRooms":30}"#) == nil)
+    }
 }
