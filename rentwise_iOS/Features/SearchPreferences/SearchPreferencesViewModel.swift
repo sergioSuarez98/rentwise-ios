@@ -23,10 +23,9 @@ final class SearchPreferencesViewModel {
     var minSurfaceAreaText = ""
     var selectedPropertyTypes: Set<PropertyType> = []
     var petsSelection: PetsSelection = .indifferent
-    var requiresGarage = false
-    var requiresAirConditioning = false
-    var prefersTerrace = false
-    var prefersLongTerm = false
+    /// Per-feature requirement (required / nice to have / indifferent),
+    /// exactly as the user expresses it. Missing keys = indifferent.
+    var featureRequirements: [FeatureRequirementKey: FeatureRequirement] = [:]
     var additionalRequirements = ""
 
     // MARK: Effect state
@@ -53,14 +52,20 @@ final class SearchPreferencesViewModel {
         self.analytics = analytics
     }
 
+    /// Sets the requirement for one feature (drives the segmented pickers).
+    func setRequirement(_ requirement: FeatureRequirement, for key: FeatureRequirementKey) {
+        featureRequirements[key] = requirement
+    }
+
     func save() {
         do {
             try SaveSearchPreferencesUseCase(repository: repository).execute(buildPreferences())
             saveState = .saved
+            let requiredCount = featureRequirements.values.filter { $0 == .required }.count
             analytics.track(AnalyticsEvent("preferences_saved", parameters: [
                 "has_city": city.isEmpty ? "no" : "yes",
                 "has_max_rent": maxMonthlyRentText.trimmingCharacters(in: .whitespaces).isEmpty ? "no" : "yes",
-                "requires_garage": requiresGarage ? "yes" : "no"
+                "required_features_count": String(requiredCount)
             ]))
         } catch {
             saveState = .failed(error.localizedDescription)
@@ -94,10 +99,7 @@ final class SearchPreferencesViewModel {
         case .some(false): petsSelection = .notRequired
         case .none: petsSelection = .indifferent
         }
-        requiresGarage = preferences.requiresGarage
-        requiresAirConditioning = preferences.requiresAirConditioning
-        prefersTerrace = preferences.prefersTerrace
-        prefersLongTerm = preferences.prefersLongTerm
+        featureRequirements = preferences.featureRequirements
         additionalRequirements = preferences.additionalRequirements
     }
 
@@ -109,6 +111,9 @@ final class SearchPreferencesViewModel {
         case .indifferent: petsRequired = nil
         }
 
+        // Drop indifferent entries: absence means indifferent in the domain.
+        let requirements = featureRequirements.filter { $0.value != .indifferent }
+
         return SearchPreferences(
             city: city.trimmed,
             preferredDistricts: districtsText
@@ -119,11 +124,8 @@ final class SearchPreferencesViewModel {
             minBedrooms: minBedrooms,
             minSurfaceArea: parseNumber(minSurfaceAreaText),
             propertyTypes: selectedPropertyTypes,
-            requiresGarage: requiresGarage,
-            requiresAirConditioning: requiresAirConditioning,
+            featureRequirements: requirements,
             petsRequired: petsRequired,
-            prefersTerrace: prefersTerrace,
-            prefersLongTerm: prefersLongTerm,
             additionalRequirements: additionalRequirements.trimmed
         )
     }

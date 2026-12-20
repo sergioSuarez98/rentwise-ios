@@ -15,7 +15,8 @@ struct RootView: View {
             NavigationStack(path: $dashboard.path) {
                 DashboardView(
                     coordinator: dashboard,
-                    repository: propertyRepository
+                    repository: propertyRepository,
+                    preferencesRepository: searchPreferencesRepository
                 )
             }
             .tabItem { Label("tab_dashboard", systemImage: "house.fill") }

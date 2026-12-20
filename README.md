@@ -42,6 +42,17 @@ Navigation follows a **root coordinator + child coordinators per flow** model:
 
 Rollout: Phase 3 introduces `DashboardCoordinator`; Favorites gets one when its list is real; deep links / Share Extension (Phase 9) enter through the root and dispatch to the matching tab coordinator.
 
+### Deterministic matching: requirements gate, preferences score
+
+`MatchPropertiesUseCase` (pure Domain, no UI/persistence imports) matches every property against `SearchPreferences`:
+
+- **Hard numbers, types, city and pets gate the feed**: a known value that violates them excludes the property (budget `≤ maxMonthlyRent`, `bedrooms ≥ minBedrooms`, surface, accepted types, case-insensitive city containment).
+- **Features are tri-state** (`FeatureRequirement`: required / niceToHave / indifferent) and the listing values are optional (`Bool?` = unknown/undisclosed). A **required** feature only gates on a known `false`; an unknown value never gates — it renders as "sin información" in the detail checklist. **Nice-to-have** features never gate; they only weigh the score. Preferred districts are also non-gating (score-only).
+- **Score**: `met = 1`, `unknown = 0.5`, `unmet = 0` per expressed criterion, normalized to 0–100. `nil` when no criterion applies. The feed shows this score when preferences exist and falls back to the stored (AI) score otherwise — the AI provider in Phase 5 replaces the engine behind the same `PropertyMatch` shape.
+- The feed offers a segmented toggle "Encajan (n) / Todos"; the empty adjusted state links straight to the Preferences tab.
+
+Schema note: Phase 4 changed the SwiftData models (`PropertyEntity` feature columns became tri-state raw strings, `SearchPreferencesEntity` gained `featureRequirementsRaw`). There is no migration — pre-Phase-4 local stores are discarded (delete the app or its store); the DEBUG demo dataset re-seeds automatically.
+
 ## Conventions
 
 - **No hardcoded user-facing strings, colors or secrets.** All strings live in `Localizable.xcstrings` (EN/ES) with snake_case keys separated by underscores (`import_title`, `property_status_new` — never dots), design tokens in `Core/DesignSystem/`, configuration in `Configuration/Rentwise.xcconfig` (secrets stay out of the repo via `Secrets.xcconfig`, gitignored).

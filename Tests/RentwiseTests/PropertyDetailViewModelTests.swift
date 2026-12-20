@@ -6,11 +6,13 @@ import Foundation
 struct PropertyDetailViewModelTests {
     private func makeViewModel(
         repository: InMemoryPropertyRepository,
+        preferencesRepository: InMemorySearchPreferencesRepository = InMemorySearchPreferencesRepository(),
         propertyID: UUID
     ) -> PropertyDetailViewModel {
         PropertyDetailViewModel(
             propertyID: propertyID,
             repository: repository,
+            preferencesRepository: preferencesRepository,
             analytics: NoopAnalyticsService()
         )
     }

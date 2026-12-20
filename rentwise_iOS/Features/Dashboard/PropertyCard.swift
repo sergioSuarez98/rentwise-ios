@@ -12,7 +12,7 @@ struct PropertyCard: Identifiable, Hashable {
     let imageURL: URL?
     let score: Int?
 
-    init(property: Property) {
+    init(property: Property, scoreOverride: Int? = nil) {
         self.id = property.id
         self.title = property.title
         self.priceText = property.monthlyRent
@@ -21,7 +21,9 @@ struct PropertyCard: Identifiable, Hashable {
         self.locationText = property.locationDescription
         self.metaText = Self.metaText(for: property)
         self.imageURL = property.imageURL
-        self.score = property.score
+        // `scoreOverride` lets the feed show the deterministic fit score;
+        // `nil` keeps the property's own score.
+        self.score = scoreOverride ?? property.score
     }
 
     private static func metaText(for property: Property) -> String? {

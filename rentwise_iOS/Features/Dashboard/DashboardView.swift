@@ -1,17 +1,23 @@
 import SwiftUI
 
 /// Dashboard tab: the property feed. Navigation (detail push, import sheet)
-/// is owned by `DashboardCoordinator`.
+/// is owned by `DashboardCoordinator`. When the user has saved preferences,
+/// a segmented control switches between the adjusted feed and all properties.
 struct DashboardView: View {
     private let coordinator: DashboardCoordinator
+    @Environment(RootCoordinator.self) private var rootCoordinator
     @State private var viewModel: DashboardViewModel
 
     init(
         coordinator: DashboardCoordinator,
-        repository: any PropertyRepository
+        repository: any PropertyRepository,
+        preferencesRepository: any SearchPreferencesRepository
     ) {
         self.coordinator = coordinator
-        _viewModel = State(initialValue: DashboardViewModel(repository: repository))
+        _viewModel = State(initialValue: DashboardViewModel(
+            repository: repository,
+            preferencesRepository: preferencesRepository
+        ))
     }
 
     var body: some View {
@@ -26,8 +32,15 @@ struct DashboardView: View {
                 case .failed(let message):
                     errorState(message)
                 case .loaded:
+                    if viewModel.hasPreferences {
+                        filterToggle
+                    }
                     if viewModel.cards.isEmpty {
-                        emptyState
+                        if viewModel.hasPreferences && viewModel.showsOnlyMatching {
+                            filteredEmptyState
+                        } else {
+                            emptyState
+                        }
                     } else {
                         feed
                     }
@@ -68,6 +81,9 @@ struct DashboardView: View {
         .refreshable {
             viewModel.refresh()
         }
+        .onChange(of: viewModel.showsOnlyMatching) { _, _ in
+            viewModel.load()
+        }
     }
 
     private var feed: some View {
@@ -81,12 +97,39 @@ struct DashboardView: View {
         }
     }
 
+    /// Switch between "adjusted to my preferences" and the full feed.
+    @ViewBuilder
+    private var filterToggle: some View {
+        Picker("feed_filter_accessibility", selection: $viewModel.showsOnlyMatching) {
+            Text("feed_filter_matching \(viewModel.matchingCount)").tag(true)
+            Text("feed_filter_all").tag(false)
+        }
+        .pickerStyle(.segmented)
+    }
+
     private var emptyState: some View {
         EmptyStateView(
             systemImage: "house",
             title: "feed_empty_title",
             message: Text("feed_empty_message")
         )
+        .padding(.top, RWSpacing.xxl)
+    }
+
+    /// No property passes the saved preferences: offer a direct path to
+    /// review them.
+    private var filteredEmptyState: some View {
+        VStack(spacing: RWSpacing.m) {
+            EmptyStateView(
+                systemImage: "slider.horizontal.3",
+                title: "feed_filter_empty_title",
+                message: Text("feed_filter_empty_message")
+            )
+            Button("feed_filter_empty_cta") {
+                rootCoordinator.selectedTab = .preferences
+            }
+            .buttonStyle(.borderedProminent)
+        }
         .padding(.top, RWSpacing.xxl)
     }
 
