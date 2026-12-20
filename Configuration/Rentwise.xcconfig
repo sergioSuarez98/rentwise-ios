@@ -13,7 +13,7 @@ APP_BUNDLE_ID = ssuarez.rentwise-iOS
 // Requires AI_API_KEY in Secrets.xcconfig; without a key the app falls back
 // to the mock provider.
 // Never put API keys here — keys belong in Secrets.xcconfig or a secure proxy.
-AI_PROVIDER_TYPE = mock
+AI_PROVIDER_TYPE = claude_haiku
 
 // Messages API model id used by the Claude adapter.
 AI_MODEL = claude-haiku-5-5

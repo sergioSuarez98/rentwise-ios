@@ -40,7 +40,7 @@ struct ClaudeAIProvider: AIProvider {
             schema: Self.analysisSchema,
             maxTokens: 500
         )
-        return AIAnalysis(score: output.score, summary: output.summary)
+        return AIAnalysis(score: min(100, max(0, output.score)), summary: output.summary)
     }
 
     func enrich(_ draft: PropertyDraft, pageText: String?) async throws -> PropertyDraft {
@@ -49,7 +49,9 @@ struct ClaudeAIProvider: AIProvider {
         You extract structured facts from Spanish rental-listing text. \
         For every feature return true, false, or null when the text does not \
         disclose it — never guess. Return the district only when the text \
-        names it explicitly. Respond only with the requested JSON.
+        names it explicitly. For property_type return exactly one of: \
+        apartment, house, studio, penthouse (or null when unclear). \
+        Respond only with the requested JSON.
         """
         var titleLine = ""
         if let title = draft.title {
@@ -201,10 +203,12 @@ struct ClaudeAIProvider: AIProvider {
 
     // MARK: - JSON schemas
 
+    // Note: the API rejects `minimum`/`maximum` on integer properties; the
+    // 0–100 range is enforced by the prompt and clamped when parsing.
     private static let analysisSchema = JSONSchema(
         type: "object",
         properties: [
-            "score": PropertySchema(type: .single("integer"), minimum: 0, maximum: 100),
+            "score": PropertySchema(type: .single("integer")),
             "summary": PropertySchema(type: .single("string")),
         ],
         required: ["score", "summary"],
@@ -320,13 +324,9 @@ struct PropertySchema: Encodable {
     }
 
     let type: SchemaType
-    let minimum: Int?
-    let maximum: Int?
 
-    init(type: SchemaType, minimum: Int? = nil, maximum: Int? = nil) {
+    init(type: SchemaType) {
         self.type = type
-        self.minimum = minimum
-        self.maximum = maximum
     }
 }
 
