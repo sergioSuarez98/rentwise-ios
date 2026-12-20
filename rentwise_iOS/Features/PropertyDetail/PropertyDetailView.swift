@@ -147,7 +147,7 @@ struct PropertyDetailView: View {
             Text("property_detail_section_match")
                 .font(.rwTitle)
                 .foregroundStyle(.rwTextPrimary)
-            ForEach(data.matchChecks, id: \.label) { check in
+            ForEach(data.matchChecks, id: \.self) { check in
                 HStack {
                     Text(check.label)
                         .font(.rwBody)

@@ -122,6 +122,9 @@ final class PropertyDetailViewModel {
             ?? SearchPreferences()
         let match = MatchPropertiesUseCase().execute(properties: [property], preferences: preferences).first
         let checks = match?.checks.isEmpty == false ? match?.checks : nil
+        // Consistent with the feed: with preferences the displayed score is
+        // the deterministic fit; without them, the stored (AI) score.
+        let score = preferences.isEmpty ? property.score : match?.score
 
         return PropertyDetailViewData(
             title: property.title,
@@ -139,7 +142,7 @@ final class PropertyDetailViewModel {
             notes: property.notes?.isEmpty == false ? property.notes : nil,
             originalURL: property.originalURL,
             imageURL: property.imageURL,
-            score: property.score,
+            score: score,
             isFavorite: property.isFavorite,
             statusLabel: localizedStatus(property.status)
         )

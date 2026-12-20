@@ -21,7 +21,13 @@ final class DashboardViewModel {
     private(set) var hasPreferences = false
     /// Whether the feed shows only matching properties. Only meaningful
     /// when `hasPreferences`; the view hides the toggle otherwise.
-    var showsOnlyMatching = true
+    /// Rebuilds the cards in place so the toggle reacts instantly.
+    var showsOnlyMatching = true {
+        didSet {
+            guard oldValue != showsOnlyMatching, state == .loaded else { return }
+            load()
+        }
+    }
 
     private let repository: any PropertyRepository
     private let preferencesRepository: any SearchPreferencesRepository

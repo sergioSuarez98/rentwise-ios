@@ -64,11 +64,4 @@ struct SearchPreferences: Hashable {
             && petsRequired == nil
             && additionalRequirements.isEmpty
     }
-
-    /// Whether at least one criterion is expressed (used to decide whether
-    /// the feed shows the "adjusted" view and the detail shows the
-    /// preferences checklist).
-    var hasAnyCriterion: Bool {
-        !isEmpty
-    }
 }

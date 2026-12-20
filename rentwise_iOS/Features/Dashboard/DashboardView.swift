@@ -81,9 +81,6 @@ struct DashboardView: View {
         .refreshable {
             viewModel.refresh()
         }
-        .onChange(of: viewModel.showsOnlyMatching) { _, _ in
-            viewModel.load()
-        }
     }
 
     private var feed: some View {
