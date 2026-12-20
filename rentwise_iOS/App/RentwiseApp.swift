@@ -14,6 +14,7 @@ struct RentwiseApp: App {
                 .environment(\.propertyRepository, services.propertyRepository)
                 .environment(\.searchPreferencesRepository, services.searchPreferencesRepository)
                 .environment(\.urlImportService, services.urlImportService)
+                .environment(\.aiProvider, services.aiProvider)
                 .environment(coordinator)
                 .tint(.rwAccent)
         }

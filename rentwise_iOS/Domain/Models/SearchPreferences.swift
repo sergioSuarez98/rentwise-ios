@@ -52,6 +52,34 @@ struct SearchPreferences: Hashable {
         featureRequirements[key] ?? .indifferent
     }
 
+    /// Canonical, process-stable string describing the preferences. Used to
+    /// detect changes across launches (e.g. "the stored scores were computed
+    /// against these preferences") — deliberately not `Hashable`-based,
+    /// because `Hasher` is seeded per process.
+    var stableKey: String {
+        let normalizedDistricts = preferredDistricts
+            .map { $0.lowercased().trimmingCharacters(in: .whitespaces) }
+            .sorted()
+        let expressedFeatures = FeatureRequirementKey.allCases
+            .compactMap { key -> String? in
+                guard let requirement = featureRequirements[key], requirement != .indifferent else { return nil }
+                return "\(key.rawValue)=\(requirement.rawValue)"
+            }
+            .sorted()
+        let parts: [String] = [
+            city.lowercased().trimmingCharacters(in: .whitespaces),
+            normalizedDistricts.joined(separator: "|"),
+            maxMonthlyRent.map { String($0) } ?? "-",
+            String(minBedrooms),
+            minSurfaceArea.map { String($0) } ?? "-",
+            propertyTypes.map(\.rawValue).sorted().joined(separator: "|"),
+            expressedFeatures.joined(separator: "|"),
+            petsRequired.map { String($0) } ?? "-",
+            additionalRequirements.lowercased().trimmingCharacters(in: .whitespaces),
+        ]
+        return parts.joined(separator: "§")
+    }
+
     /// Whether the preferences hold enough information to be useful.
     var isEmpty: Bool {
         city.isEmpty

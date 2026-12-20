@@ -1,13 +1,16 @@
 import SwiftUI
 
-/// Import sheet: paste a listing URL, best-effort metadata fetch, review
-/// the prefilled form and save. The property is created via `save()`, the
-/// flow coordinator decides what happens next (open the new detail).
+/// Import sheet: paste a listing URL, best-effort metadata fetch plus AI
+/// enrichment, review the prefilled form and save. The property is created
+/// via `save()`, the flow coordinator decides what happens next (open the
+/// new detail).
 struct ImportPropertyView: View {
     let onComplete: (UUID) -> Void
 
     @Environment(\.urlImportService) private var importService
+    @Environment(\.aiProvider) private var aiProvider
     @Environment(\.propertyRepository) private var repository
+    @Environment(\.searchPreferencesRepository) private var preferencesRepository
     @Environment(\.analyticsService) private var analyticsService
     @Environment(\.dismiss) private var dismiss
 
@@ -25,19 +28,29 @@ struct ImportPropertyView: View {
                         }
                     }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("import_save") {
-                            if let propertyID = viewModel?.save() {
-                                onComplete(propertyID)
+                        Button {
+                            Task {
+                                if let propertyID = await viewModel?.save() {
+                                    onComplete(propertyID)
+                                }
+                            }
+                        } label: {
+                            if viewModel?.isSaving == true {
+                                ProgressView()
+                            } else {
+                                Text("import_save")
                             }
                         }
-                        .disabled(!(viewModel?.canSave ?? false))
+                        .disabled(!(viewModel?.canSave ?? false) || viewModel?.isSaving == true)
                     }
                 }
                 .task {
                     if viewModel == nil {
                         viewModel = ImportPropertyViewModel(
                             importService: importService,
+                            aiProvider: aiProvider,
                             repository: repository,
+                            preferencesRepository: preferencesRepository,
                             analytics: analyticsService
                         )
                     }
@@ -100,6 +113,10 @@ struct ImportPropertyView: View {
                         .keyboardType(.numberPad)
                 }
 
+                if !viewModel.detectedFeatures.isEmpty {
+                    detectedFeaturesSection(viewModel.detectedFeatures)
+                }
+
                 Section {
                     Text("import_hint")
                         .font(.rwMeta)
@@ -108,6 +125,29 @@ struct ImportPropertyView: View {
             }
         } else {
             ProgressView()
+        }
+    }
+
+    /// AI-detected characteristics from the listing text. They have no form
+    /// fields (tri-state values, reviewed later in the detail checklist).
+    private func detectedFeaturesSection(_ features: [(key: FeatureRequirementKey, value: Bool)]) -> some View {
+        Section {
+            ForEach(features, id: \.key) { feature in
+                HStack {
+                    Text(feature.key.localizedName)
+                        .font(.rwBody)
+                        .foregroundStyle(.rwTextPrimary)
+                    Spacer()
+                    Text(feature.value ? "common_yes" : "common_no")
+                        .font(.rwBody)
+                        .foregroundStyle(feature.value ? .rwScoreGood : .rwScoreLow)
+                }
+            }
+            Text("import_features_hint")
+                .font(.rwMeta)
+                .foregroundStyle(.rwTextSecondary)
+        } header: {
+            Text("import_section_features")
         }
     }
 }

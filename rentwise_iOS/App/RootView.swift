@@ -6,6 +6,8 @@ struct RootView: View {
     @Environment(\.propertyRepository) private var propertyRepository
     @Environment(\.searchPreferencesRepository) private var searchPreferencesRepository
     @Environment(\.analyticsService) private var analyticsService
+    @Environment(\.aiProvider) private var aiProvider
+    @Environment(\.keyValueStore) private var keyValueStore
 
     var body: some View {
         @Bindable var coordinator = coordinator
@@ -16,7 +18,9 @@ struct RootView: View {
                 DashboardView(
                     coordinator: dashboard,
                     repository: propertyRepository,
-                    preferencesRepository: searchPreferencesRepository
+                    preferencesRepository: searchPreferencesRepository,
+                    aiProvider: aiProvider,
+                    keyValueStore: keyValueStore
                 )
             }
             .tabItem { Label("tab_dashboard", systemImage: "house.fill") }

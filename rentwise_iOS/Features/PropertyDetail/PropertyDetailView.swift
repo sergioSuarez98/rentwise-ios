@@ -63,6 +63,9 @@ struct PropertyDetailView: View {
                 if !data.matchChecks.isEmpty {
                     matchChecklist(data)
                 }
+                if let summary = data.aiSummary {
+                    aiSummarySection(summary)
+                }
                 characteristics(data)
                 if let notes = data.notes {
                     notesSection(notes)
@@ -185,6 +188,21 @@ struct PropertyDetailView: View {
         case .unmet: String(localized: "match_state_unmet", defaultValue: "Does not meet the criterion")
         case .unknown: String(localized: "match_state_unknown", defaultValue: "No information")
         }
+    }
+
+    /// AI-written explanation of how the property fits the preferences,
+    /// stored at import/rescoring time.
+    private func aiSummarySection(_ summary: String) -> some View {
+        VStack(alignment: .leading, spacing: RWSpacing.s) {
+            Label("property_detail_section_analysis", systemImage: "sparkles")
+                .font(.rwSectionTitle)
+                .foregroundStyle(.rwTextPrimary)
+            Text(summary)
+                .font(.rwBody)
+                .foregroundStyle(.rwTextPrimary)
+        }
+        .padding(RWSpacing.m)
+        .rwCardStyle()
     }
 
     private func characteristics(_ data: PropertyDetailViewData) -> some View {

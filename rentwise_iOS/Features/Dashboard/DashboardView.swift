@@ -11,12 +11,16 @@ struct DashboardView: View {
     init(
         coordinator: DashboardCoordinator,
         repository: any PropertyRepository,
-        preferencesRepository: any SearchPreferencesRepository
+        preferencesRepository: any SearchPreferencesRepository,
+        aiProvider: any AIProvider,
+        keyValueStore: any KeyValueStore
     ) {
         self.coordinator = coordinator
         _viewModel = State(initialValue: DashboardViewModel(
             repository: repository,
-            preferencesRepository: preferencesRepository
+            preferencesRepository: preferencesRepository,
+            aiProvider: aiProvider,
+            keyValueStore: keyValueStore
         ))
     }
 

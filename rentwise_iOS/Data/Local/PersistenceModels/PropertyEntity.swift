@@ -35,6 +35,8 @@ final class PropertyEntity {
     var statusRaw: String
     /// Compatibility score (0–100), `nil` = not scored yet.
     var score: Int?
+    /// Brief AI-written fit explanation, `nil` = not analyzed yet.
+    var aiSummary: String?
     var createdAt: Date
     var updatedAt: Date
 
@@ -65,6 +67,7 @@ final class PropertyEntity {
         isFavorite: Bool,
         statusRaw: String,
         score: Int?,
+        aiSummary: String?,
         createdAt: Date,
         updatedAt: Date
     ) {
@@ -94,6 +97,7 @@ final class PropertyEntity {
         self.isFavorite = isFavorite
         self.statusRaw = statusRaw
         self.score = score
+        self.aiSummary = aiSummary
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }

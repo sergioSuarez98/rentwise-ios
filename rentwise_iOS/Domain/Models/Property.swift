@@ -71,6 +71,9 @@ struct Property: Identifiable, Hashable {
     /// Compatibility score (0–100) against the user's preferences, assigned
     /// by the AI analysis. `nil` = not scored yet.
     var score: Int?
+    /// Brief AI-written explanation of how the property fits the
+    /// preferences. `nil` = not analyzed yet.
+    var aiSummary: String?
     let createdAt: Date
     var updatedAt: Date
 
@@ -101,6 +104,7 @@ struct Property: Identifiable, Hashable {
         isFavorite: Bool = false,
         status: PropertyStatus = .new,
         score: Int? = nil,
+        aiSummary: String? = nil,
         createdAt: Date = .now,
         updatedAt: Date = .now
     ) {
@@ -130,6 +134,7 @@ struct Property: Identifiable, Hashable {
         self.isFavorite = isFavorite
         self.status = status
         self.score = score
+        self.aiSummary = aiSummary
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }

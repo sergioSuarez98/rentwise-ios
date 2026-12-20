@@ -66,6 +66,7 @@ struct SwiftDataPropertyRepository: PropertyRepository {
             existing.isFavorite = property.isFavorite
             existing.statusRaw = property.status.rawValue
             existing.score = property.score
+            existing.aiSummary = property.aiSummary
             existing.updatedAt = property.updatedAt
         } else {
             modelContext.insert(PropertyMapper.toEntity(property))

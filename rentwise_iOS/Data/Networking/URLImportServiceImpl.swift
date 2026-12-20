@@ -23,6 +23,11 @@ struct URLImportServiceImpl: URLImportService {
         guard let html = String(data: data, encoding: .utf8) else {
             return PropertyDraft(originalURL: url)
         }
-        return HTMLMetadataParser.parse(html: html, sourceURL: url)
+        var draft = HTMLMetadataParser.parse(html: html, sourceURL: url)
+        // The visible text feeds the AI enrichment (features the parser
+        // cannot extract). Best-effort: an empty page simply means no
+        // enrichment material.
+        draft.pageText = HTMLMetadataParser.visibleText(html: html)
+        return draft
     }
 }
