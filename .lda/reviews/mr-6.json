@@ -1,0 +1,48 @@
+{
+  "mr": 6,
+  "repo": "sergioSuarez98/rentwise-ios",
+  "updated_at": "2026-12-20",
+  "findings": [
+    {
+      "id": "F001",
+      "rule_id": "no-project-convention",
+      "file": "rentwise_iOS/Features/ImportProperty/ImportPropertyViewModel.swift",
+      "message": "parseNumber locale-fragile: Double(text, format: .number) depends on device locale",
+      "severity": "warning",
+      "status": "fixed",
+      "fix_commit": "see branch fix/detail-typography-and-surface-import"
+    },
+    {
+      "id": "F002",
+      "rule_id": "no-project-convention",
+      "file": "rentwise_iOS/Features/ImportProperty/ImportPropertyViewModel.swift",
+      "message": "analyzeURL prefill overwrites manually edited fields",
+      "severity": "warning",
+      "status": "fixed"
+    },
+    {
+      "id": "F003",
+      "rule_id": "no-project-convention",
+      "file": "rentwise_iOS/Features/ImportProperty/ImportPropertyViewModel.swift",
+      "message": "surface prefill rounds to 0 decimals (78.5 -> 79)",
+      "severity": "suggestion",
+      "status": "fixed"
+    },
+    {
+      "id": "F004",
+      "rule_id": "no-project-convention",
+      "file": "rentwise_iOS/Features/ImportProperty/ImportPropertyViewModel.swift",
+      "message": "no bounds on manually entered surface/bedrooms",
+      "severity": "suggestion",
+      "status": "open"
+    },
+    {
+      "id": "F005",
+      "rule_id": "no-project-convention",
+      "file": "rentwise_iOS/Data/Networking/HTMLMetadataParser.swift",
+      "message": "Spanish thousands surface '1.200 m²' parses as 200",
+      "severity": "suggestion",
+      "status": "open"
+    }
+  ]
+}

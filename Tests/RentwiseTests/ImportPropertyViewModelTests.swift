@@ -66,6 +66,67 @@ struct ImportPropertyViewModelTests {
         #expect(saved?.bedrooms == 2)
     }
 
+    @Test("parse accepts both decimal separators and Spanish thousands regardless of locale")
+    func parseIsLocaleTolerant() throws {
+        let repository = InMemoryPropertyRepository()
+        let viewModel = makeViewModel(repository: repository)
+        viewModel.titleText = "Piso"
+        viewModel.cityText = "Madrid"
+
+        // Dot as decimal separator (es-locale devices typing "62.5").
+        viewModel.rentText = "1.250"
+        viewModel.surfaceAreaText = "62.5"
+        var id = viewModel.save()
+        #expect(try repository.fetch(id: id!)?.surfaceArea == 62.5)
+        #expect(try repository.fetch(id: id!)?.monthlyRent == 1250)
+
+        // Comma as decimal separator.
+        viewModel.surfaceAreaText = "62,5"
+        id = viewModel.save()
+        #expect(try repository.fetch(id: id!)?.surfaceArea == 62.5)
+    }
+
+    @Test("prefill does not overwrite fields the user edited by hand")
+    func prefillRespectsManualEdits() async {
+        let viewModel = makeViewModel(importService: MockURLImportService(draft: PropertyDraft(
+            title: "Título del portal",
+            monthlyRent: 1250,
+            city: "Madrid",
+            surfaceArea: 85,
+            bedrooms: 3
+        )))
+        viewModel.urlText = "https://www.example.com/inmueble/123"
+        // The user types while (or before) the fetch runs.
+        viewModel.titleText = "Mi título editado"
+        viewModel.surfaceAreaText = "70"
+
+        await viewModel.analyzeURL()
+
+        #expect(viewModel.titleText == "Mi título editado")
+        #expect(viewModel.surfaceAreaText == "70")
+        // Untouched fields are still prefilled.
+        #expect(viewModel.cityText == "Madrid")
+        #expect(viewModel.bedroomsText == "3")
+    }
+
+    @Test("surface prefill keeps decimal precision without rounding")
+    func prefillKeepsSurfacePrecision() async {
+        let viewModel = makeViewModel(importService: MockURLImportService(draft: PropertyDraft(
+            title: "Piso",
+            monthlyRent: 1000,
+            city: "Madrid",
+            surfaceArea: 78.5
+        )))
+        viewModel.urlText = "https://www.example.com/inmueble/123"
+
+        await viewModel.analyzeURL()
+
+        // Locale-independent round trip: whatever separator the formatted
+        // text uses, it must parse back to the exact value.
+        let parsed = try? Double(viewModel.surfaceAreaText, format: .number)
+        #expect(parsed == 78.5)
+    }
+
     @Test("analyze with invalid URL records an error and does not fetch")
     func analyzeInvalidURL() async {
         let viewModel = makeViewModel()
