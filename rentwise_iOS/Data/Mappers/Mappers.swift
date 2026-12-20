@@ -48,11 +48,15 @@ enum PropertyMapper {
             bedrooms: entity.bedrooms,
             bathrooms: entity.bathrooms,
             propertyType: propertyType,
-            hasGarage: entity.hasGarage,
-            hasTerrace: entity.hasTerrace,
-            hasAirConditioning: entity.hasAirConditioning,
+            hasGarage: try TriStateRaw.flag(from: entity.hasGarageRaw),
+            hasTerrace: try TriStateRaw.flag(from: entity.hasTerraceRaw),
+            hasAirConditioning: try TriStateRaw.flag(from: entity.hasAirConditioningRaw),
+            hasElevator: try TriStateRaw.flag(from: entity.hasElevatorRaw),
+            hasStorageRoom: try TriStateRaw.flag(from: entity.hasStorageRoomRaw),
+            isFurnished: try TriStateRaw.flag(from: entity.isFurnishedRaw),
+            isRenovated: try TriStateRaw.flag(from: entity.isRenovatedRaw),
             allowsPets: try TriStateRaw.flag(from: entity.allowsPetsRaw),
-            isLongTermRental: entity.isLongTermRental,
+            isLongTermRental: try TriStateRaw.flag(from: entity.isLongTermRentalRaw),
             source: source,
             originalURL: entity.originalURLString.flatMap(URL.init(string:)),
             imageURL: entity.imageURLString.flatMap(URL.init(string:)),
@@ -77,11 +81,15 @@ enum PropertyMapper {
             bedrooms: model.bedrooms,
             bathrooms: model.bathrooms,
             propertyTypeRaw: model.propertyType.rawValue,
-            hasGarage: model.hasGarage,
-            hasTerrace: model.hasTerrace,
-            hasAirConditioning: model.hasAirConditioning,
+            hasGarageRaw: TriStateRaw.value(for: model.hasGarage),
+            hasTerraceRaw: TriStateRaw.value(for: model.hasTerrace),
+            hasAirConditioningRaw: TriStateRaw.value(for: model.hasAirConditioning),
+            hasElevatorRaw: TriStateRaw.value(for: model.hasElevator),
+            hasStorageRoomRaw: TriStateRaw.value(for: model.hasStorageRoom),
+            isFurnishedRaw: TriStateRaw.value(for: model.isFurnished),
+            isRenovatedRaw: TriStateRaw.value(for: model.isRenovated),
             allowsPetsRaw: TriStateRaw.value(for: model.allowsPets),
-            isLongTermRental: model.isLongTermRental,
+            isLongTermRentalRaw: TriStateRaw.value(for: model.isLongTermRental),
             sourceRaw: model.source.rawValue,
             originalURLString: model.originalURL?.absoluteString,
             imageURLString: model.imageURL?.absoluteString,
@@ -103,6 +111,15 @@ enum SearchPreferencesMapper {
             }
             return type
         }
+        let featureRequirements = try Dictionary(uniqueKeysWithValues: entity.featureRequirementsRaw.map { key, raw in
+            guard let key = FeatureRequirementKey(rawValue: key) else {
+                throw PersistenceError.corruptedData("Unknown feature key: \(key)")
+            }
+            guard let requirement = FeatureRequirement(rawValue: raw) else {
+                throw PersistenceError.corruptedData("Unknown feature requirement: \(raw)")
+            }
+            return (key, requirement)
+        })
         return SearchPreferences(
             city: entity.city,
             preferredDistricts: entity.preferredDistricts,
@@ -110,11 +127,8 @@ enum SearchPreferencesMapper {
             minBedrooms: entity.minBedrooms,
             minSurfaceArea: entity.minSurfaceArea,
             propertyTypes: Set(propertyTypes),
-            requiresGarage: entity.requiresGarage,
-            requiresAirConditioning: entity.requiresAirConditioning,
+            featureRequirements: featureRequirements,
             petsRequired: try TriStateRaw.flag(from: entity.petsRequiredRaw),
-            prefersTerrace: entity.prefersTerrace,
-            prefersLongTerm: entity.prefersLongTerm,
             additionalRequirements: entity.additionalRequirements
         )
     }
@@ -127,11 +141,8 @@ enum SearchPreferencesMapper {
             minBedrooms: 0,
             minSurfaceArea: nil,
             propertyTypesRaw: [],
-            requiresGarage: false,
-            requiresAirConditioning: false,
+            featureRequirementsRaw: [:],
             petsRequiredRaw: nil,
-            prefersTerrace: false,
-            prefersLongTerm: false,
             additionalRequirements: ""
         )
         entity.city = model.city
@@ -140,11 +151,10 @@ enum SearchPreferencesMapper {
         entity.minBedrooms = model.minBedrooms
         entity.minSurfaceArea = model.minSurfaceArea
         entity.propertyTypesRaw = model.propertyTypes.map(\.rawValue).sorted()
-        entity.requiresGarage = model.requiresGarage
-        entity.requiresAirConditioning = model.requiresAirConditioning
+        entity.featureRequirementsRaw = Dictionary(
+            uniqueKeysWithValues: model.featureRequirements.map { ($0.key.rawValue, $0.value.rawValue) }
+        )
         entity.petsRequiredRaw = TriStateRaw.value(for: model.petsRequired)
-        entity.prefersTerrace = model.prefersTerrace
-        entity.prefersLongTerm = model.prefersLongTerm
         entity.additionalRequirements = model.additionalRequirements
         return entity
     }

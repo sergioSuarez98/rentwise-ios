@@ -6,11 +6,13 @@ import Foundation
 struct PropertyDetailViewModelTests {
     private func makeViewModel(
         repository: InMemoryPropertyRepository,
+        preferencesRepository: InMemorySearchPreferencesRepository = InMemorySearchPreferencesRepository(),
         propertyID: UUID
     ) -> PropertyDetailViewModel {
         PropertyDetailViewModel(
             propertyID: propertyID,
             repository: repository,
+            preferencesRepository: preferencesRepository,
             analytics: NoopAnalyticsService()
         )
     }
@@ -83,5 +85,46 @@ struct PropertyDetailViewModelTests {
 
         #expect(viewModel.viewData?.statusLabel == PropertyDetailViewModel.localizedStatus(.visitScheduled))
         #expect(try repository.fetch(id: property.id)?.status == .visitScheduled)
+    }
+
+    @Test("with preferences the detail shows the match score and checklist")
+    func matchScoreAndChecklist() throws {
+        let repository = InMemoryPropertyRepository()
+        var property = Property(title: "Piso", monthlyRent: 1000, city: "Madrid", score: 40)
+        property.hasGarage = false
+        try repository.save(property)
+        let preferencesRepository = InMemorySearchPreferencesRepository()
+        try preferencesRepository.save(SearchPreferences(
+            maxMonthlyRent: 1200,
+            featureRequirements: [.garage: .required]
+        ))
+        let viewModel = makeViewModel(
+            repository: repository,
+            preferencesRepository: preferencesRepository,
+            propertyID: property.id
+        )
+        viewModel.load()
+
+        // Match score (rent met, garage unmet → 50), not the stored 40.
+        #expect(viewModel.viewData?.score == 50)
+        #expect(viewModel.viewData?.matchChecks.count == 2)
+        #expect(viewModel.viewData?.matchChecks.contains {
+            $0.label == String(localized: "match_criterion_maxRent") && $0.state == .met
+        } == true)
+        #expect(viewModel.viewData?.matchChecks.contains {
+            $0.state == .unmet
+        } == true)
+    }
+
+    @Test("without preferences the detail shows the stored score and no checklist")
+    func storedScoreWithoutPreferences() throws {
+        let repository = InMemoryPropertyRepository()
+        let property = Property(title: "Piso", monthlyRent: 1000, city: "Madrid", score: 40)
+        try repository.save(property)
+        let viewModel = makeViewModel(repository: repository, propertyID: property.id)
+        viewModel.load()
+
+        #expect(viewModel.viewData?.score == 40)
+        #expect(viewModel.viewData?.matchChecks.isEmpty == true)
     }
 }

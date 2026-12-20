@@ -8,10 +8,19 @@ struct PropertyDetailViewData: Hashable {
         let value: String
     }
 
+    /// One row of the preferences checklist: which criterion was evaluated
+    /// and how the property fared. Rendered only when the user has saved
+    /// preferences.
+    struct MatchCheck: Hashable {
+        let label: String
+        let state: CriterionState
+    }
+
     let title: String
     let priceText: String
     let locationText: String
     let characteristics: [Characteristic]
+    let matchChecks: [MatchCheck]
     let notes: String?
     let originalURL: URL?
     let imageURL: URL?
@@ -37,6 +46,7 @@ final class PropertyDetailViewModel {
 
     private let propertyID: UUID
     private let repository: any PropertyRepository
+    private let preferencesRepository: any SearchPreferencesRepository
     private let analytics: any AnalyticsService
     /// Domain snapshot kept in sync after each successful action.
     private var stored: Property?
@@ -44,10 +54,12 @@ final class PropertyDetailViewModel {
     init(
         propertyID: UUID,
         repository: any PropertyRepository,
+        preferencesRepository: any SearchPreferencesRepository,
         analytics: any AnalyticsService
     ) {
         self.propertyID = propertyID
         self.repository = repository
+        self.preferencesRepository = preferencesRepository
         self.analytics = analytics
     }
 
@@ -60,7 +72,7 @@ final class PropertyDetailViewModel {
                 return
             }
             stored = property
-            viewData = Self.makeViewData(property)
+            viewData = Self.makeViewData(property, preferencesRepository: preferencesRepository)
             state = .loaded
         } catch {
             RWLog.error(RWLog.app, "Failed to load property detail: \(error)")
@@ -77,7 +89,7 @@ final class PropertyDetailViewModel {
             ]))
             property.isFavorite = newValue
             stored = property
-            viewData = Self.makeViewData(property)
+            viewData = Self.makeViewData(property, preferencesRepository: preferencesRepository)
         } catch {
             RWLog.error(RWLog.app, "Failed to toggle favorite: \(error)")
             state = .failed(error.localizedDescription)
@@ -93,7 +105,7 @@ final class PropertyDetailViewModel {
             ]))
             property.status = status
             stored = property
-            viewData = Self.makeViewData(property)
+            viewData = Self.makeViewData(property, preferencesRepository: preferencesRepository)
         } catch {
             RWLog.error(RWLog.app, "Failed to update status: \(error)")
             state = .failed(error.localizedDescription)
@@ -102,18 +114,35 @@ final class PropertyDetailViewModel {
 
     // MARK: - Mapping
 
-    private static func makeViewData(_ property: Property) -> PropertyDetailViewData {
-        PropertyDetailViewData(
+    private static func makeViewData(
+        _ property: Property,
+        preferencesRepository: any SearchPreferencesRepository
+    ) -> PropertyDetailViewData {
+        let preferences = (try? LoadSearchPreferencesUseCase(repository: preferencesRepository).execute())
+            ?? SearchPreferences()
+        let match = MatchPropertiesUseCase().execute(properties: [property], preferences: preferences).first
+        let checks = match?.checks.isEmpty == false ? match?.checks : nil
+        // Consistent with the feed: with preferences the displayed score is
+        // the deterministic fit; without them, the stored (AI) score.
+        let score = preferences.isEmpty ? property.score : match?.score
+
+        return PropertyDetailViewData(
             title: property.title,
             priceText: property.monthlyRent
                 .formatted(.currency(code: "EUR").precision(.fractionLength(0)))
                 + String(localized: "card_price_perMonth"),
             locationText: property.locationDescription,
             characteristics: characteristics(for: property),
+            matchChecks: checks?.map { check in
+                PropertyDetailViewData.MatchCheck(
+                    label: check.criterion.localizedName,
+                    state: check.state
+                )
+            } ?? [],
             notes: property.notes?.isEmpty == false ? property.notes : nil,
             originalURL: property.originalURL,
             imageURL: property.imageURL,
-            score: property.score,
+            score: score,
             isFavorite: property.isFavorite,
             statusLabel: localizedStatus(property.status)
         )
@@ -141,27 +170,27 @@ final class PropertyDetailViewModel {
                 value: surface.formatted(.number.precision(.fractionLength(0))) + " m²"
             ))
         }
-        rows.append(.init(
-            label: String(localized: "preferences_field_garage"),
-            value: property.hasGarage ? String(localized: "common_yes") : String(localized: "common_no")
-        ))
-        rows.append(.init(
-            label: String(localized: "preferences_field_airConditioning"),
-            value: property.hasAirConditioning ? String(localized: "common_yes") : String(localized: "common_no")
-        ))
-        rows.append(.init(
-            label: String(localized: "preferences_field_terrace"),
-            value: property.hasTerrace ? String(localized: "common_yes") : String(localized: "common_no")
-        ))
+        appendFeatureRows(for: property, into: &rows)
         rows.append(.init(
             label: String(localized: "preferences_field_pets"),
             value: localizedPets(property.allowsPets)
         ))
-        rows.append(.init(
-            label: String(localized: "preferences_field_longTerm"),
-            value: property.isLongTermRental ? String(localized: "common_yes") : String(localized: "common_no")
-        ))
         return rows
+    }
+
+    /// One row per disclosed feature; undisclosed features are skipped here
+    /// (the preferences checklist surfaces unknowns where they matter).
+    private static func appendFeatureRows(
+        for property: Property,
+        into rows: inout [PropertyDetailViewData.Characteristic]
+    ) {
+        for key in FeatureRequirementKey.allCases {
+            guard let value = property.value(for: key) else { continue }
+            rows.append(.init(
+                label: key.localizedName,
+                value: value ? String(localized: "common_yes") : String(localized: "common_no")
+            ))
+        }
     }
 
     private static func localizedPets(_ allowsPets: Bool?) -> String {

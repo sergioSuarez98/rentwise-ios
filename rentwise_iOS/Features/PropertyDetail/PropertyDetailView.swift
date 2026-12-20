@@ -7,6 +7,7 @@ struct PropertyDetailView: View {
     let propertyID: UUID
 
     @Environment(\.propertyRepository) private var repository
+    @Environment(\.searchPreferencesRepository) private var preferencesRepository
     @Environment(\.analyticsService) private var analyticsService
     @State private var viewModel: PropertyDetailViewModel?
 
@@ -19,6 +20,7 @@ struct PropertyDetailView: View {
                     viewModel = PropertyDetailViewModel(
                         propertyID: propertyID,
                         repository: repository,
+                        preferencesRepository: preferencesRepository,
                         analytics: analyticsService
                     )
                 }
@@ -58,6 +60,9 @@ struct PropertyDetailView: View {
             VStack(alignment: .leading, spacing: RWSpacing.l) {
                 header(data)
                 statusAndFavorite(data, viewModel: viewModel)
+                if !data.matchChecks.isEmpty {
+                    matchChecklist(data)
+                }
                 characteristics(data)
                 if let notes = data.notes {
                     notesSection(notes)
@@ -132,6 +137,53 @@ struct PropertyDetailView: View {
                     .font(.rwTitle)
             }
             .accessibilityLabel(Text(data.isFavorite ? "property_favorite_remove" : "property_favorite_add"))
+        }
+    }
+
+    /// How each saved criterion fared against this property: ✓ met,
+    /// ✗ unmet, ? unknown/undisclosed.
+    private func matchChecklist(_ data: PropertyDetailViewData) -> some View {
+        VStack(alignment: .leading, spacing: RWSpacing.s) {
+            Text("property_detail_section_match")
+                .font(.rwTitle)
+                .foregroundStyle(.rwTextPrimary)
+            ForEach(data.matchChecks, id: \.self) { check in
+                HStack {
+                    Text(check.label)
+                        .font(.rwBody)
+                        .foregroundStyle(.rwTextPrimary)
+                    Spacer()
+                    Image(systemName: Self.systemName(for: check.state))
+                        .foregroundStyle(Self.color(for: check.state))
+                        .accessibilityLabel(Text(Self.accessibilityLabel(for: check.state)))
+                }
+            }
+        }
+        .padding(RWSpacing.m)
+        .rwCardStyle()
+    }
+
+    private static func systemName(for state: CriterionState) -> String {
+        switch state {
+        case .met: "checkmark.circle.fill"
+        case .unmet: "xmark.circle.fill"
+        case .unknown: "questionmark.circle"
+        }
+    }
+
+    private static func color(for state: CriterionState) -> Color {
+        switch state {
+        case .met: .rwScoreGood
+        case .unmet: .rwScoreLow
+        case .unknown: .rwTextSecondary
+        }
+    }
+
+    private static func accessibilityLabel(for state: CriterionState) -> String {
+        switch state {
+        case .met: String(localized: "match_state_met", defaultValue: "Meets the criterion")
+        case .unmet: String(localized: "match_state_unmet", defaultValue: "Does not meet the criterion")
+        case .unknown: String(localized: "match_state_unknown", defaultValue: "No information")
         }
     }
 

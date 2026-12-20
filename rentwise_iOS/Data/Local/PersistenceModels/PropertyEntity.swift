@@ -15,13 +15,18 @@ final class PropertyEntity {
     var bedrooms: Int?
     var bathrooms: Int?
     var propertyTypeRaw: String
-    var hasGarage: Bool
-    var hasTerrace: Bool
-    var hasAirConditioning: Bool
-    /// Tri-state stored as `String?` (SwiftData does not support optional
-    /// `Bool` attributes): `nil` = unknown, `"true"`/`"false"` = disclosed.
+    /// Feature tri-states stored as `String?` (SwiftData does not support
+    /// optional `Bool` attributes): `nil` = unknown/undisclosed,
+    /// `"true"`/`"false"` = disclosed.
+    var hasGarageRaw: String?
+    var hasTerraceRaw: String?
+    var hasAirConditioningRaw: String?
+    var hasElevatorRaw: String?
+    var hasStorageRoomRaw: String?
+    var isFurnishedRaw: String?
+    var isRenovatedRaw: String?
     var allowsPetsRaw: String?
-    var isLongTermRental: Bool
+    var isLongTermRentalRaw: String?
     var sourceRaw: String
     var originalURLString: String?
     var imageURLString: String?
@@ -44,11 +49,15 @@ final class PropertyEntity {
         bedrooms: Int?,
         bathrooms: Int?,
         propertyTypeRaw: String,
-        hasGarage: Bool,
-        hasTerrace: Bool,
-        hasAirConditioning: Bool,
+        hasGarageRaw: String?,
+        hasTerraceRaw: String?,
+        hasAirConditioningRaw: String?,
+        hasElevatorRaw: String?,
+        hasStorageRoomRaw: String?,
+        isFurnishedRaw: String?,
+        isRenovatedRaw: String?,
         allowsPetsRaw: String?,
-        isLongTermRental: Bool,
+        isLongTermRentalRaw: String?,
         sourceRaw: String,
         originalURLString: String?,
         imageURLString: String?,
@@ -69,11 +78,15 @@ final class PropertyEntity {
         self.bedrooms = bedrooms
         self.bathrooms = bathrooms
         self.propertyTypeRaw = propertyTypeRaw
-        self.hasGarage = hasGarage
-        self.hasTerrace = hasTerrace
-        self.hasAirConditioning = hasAirConditioning
+        self.hasGarageRaw = hasGarageRaw
+        self.hasTerraceRaw = hasTerraceRaw
+        self.hasAirConditioningRaw = hasAirConditioningRaw
+        self.hasElevatorRaw = hasElevatorRaw
+        self.hasStorageRoomRaw = hasStorageRoomRaw
+        self.isFurnishedRaw = isFurnishedRaw
+        self.isRenovatedRaw = isRenovatedRaw
         self.allowsPetsRaw = allowsPetsRaw
-        self.isLongTermRental = isLongTermRental
+        self.isLongTermRentalRaw = isLongTermRentalRaw
         self.sourceRaw = sourceRaw
         self.originalURLString = originalURLString
         self.imageURLString = imageURLString

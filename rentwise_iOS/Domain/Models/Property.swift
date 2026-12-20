@@ -43,12 +43,24 @@ struct Property: Identifiable, Hashable {
     var bedrooms: Int?
     var bathrooms: Int?
     var propertyType: PropertyType
-    var hasGarage: Bool
-    var hasTerrace: Bool
-    var hasAirConditioning: Bool
+
+    // MARK: Features (`nil` = unknown/undisclosed — e.g. not parsed from
+    // the listing. The deterministic filter treats unknown leniently: only
+    // a known `false` can fail a requirement.)
+
+    var hasGarage: Bool?
+    var hasTerrace: Bool?
+    var hasAirConditioning: Bool?
+    var hasElevator: Bool?
+    var hasStorageRoom: Bool?
+    /// Whether the property comes furnished.
+    var isFurnished: Bool?
+    /// Whether the property is renovated / recently refurbished.
+    var isRenovated: Bool?
     /// `nil` means unknown/undisclosed.
     var allowsPets: Bool?
-    var isLongTermRental: Bool
+    var isLongTermRental: Bool?
+
     var source: PropertySource
     /// Original listing URL (e.g. Idealista), when the property was imported.
     var originalURL: URL?
@@ -73,11 +85,15 @@ struct Property: Identifiable, Hashable {
         bedrooms: Int? = nil,
         bathrooms: Int? = nil,
         propertyType: PropertyType = .apartment,
-        hasGarage: Bool = false,
-        hasTerrace: Bool = false,
-        hasAirConditioning: Bool = false,
+        hasGarage: Bool? = nil,
+        hasTerrace: Bool? = nil,
+        hasAirConditioning: Bool? = nil,
+        hasElevator: Bool? = nil,
+        hasStorageRoom: Bool? = nil,
+        isFurnished: Bool? = nil,
+        isRenovated: Bool? = nil,
         allowsPets: Bool? = nil,
-        isLongTermRental: Bool = true,
+        isLongTermRental: Bool? = nil,
         source: PropertySource = .manual,
         originalURL: URL? = nil,
         imageURL: URL? = nil,
@@ -101,6 +117,10 @@ struct Property: Identifiable, Hashable {
         self.hasGarage = hasGarage
         self.hasTerrace = hasTerrace
         self.hasAirConditioning = hasAirConditioning
+        self.hasElevator = hasElevator
+        self.hasStorageRoom = hasStorageRoom
+        self.isFurnished = isFurnished
+        self.isRenovated = isRenovated
         self.allowsPets = allowsPets
         self.isLongTermRental = isLongTermRental
         self.source = source

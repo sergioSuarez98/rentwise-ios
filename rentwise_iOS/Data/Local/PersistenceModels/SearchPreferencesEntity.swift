@@ -11,13 +11,12 @@ final class SearchPreferencesEntity {
     var minBedrooms: Int
     var minSurfaceArea: Double?
     var propertyTypesRaw: [String]
-    var requiresGarage: Bool
-    var requiresAirConditioning: Bool
+    /// Per-feature requirements as `featureKey.rawValue -> requirement.rawValue`.
+    /// Missing keys mean "indifferent".
+    var featureRequirementsRaw: [String: String]
     /// Tri-state stored as `String?` (SwiftData does not support optional
     /// `Bool` attributes): `nil` = indifferent, `"true"` = required.
     var petsRequiredRaw: String?
-    var prefersTerrace: Bool
-    var prefersLongTerm: Bool
     var additionalRequirements: String
 
     init(
@@ -27,11 +26,8 @@ final class SearchPreferencesEntity {
         minBedrooms: Int,
         minSurfaceArea: Double?,
         propertyTypesRaw: [String],
-        requiresGarage: Bool,
-        requiresAirConditioning: Bool,
+        featureRequirementsRaw: [String: String],
         petsRequiredRaw: String?,
-        prefersTerrace: Bool,
-        prefersLongTerm: Bool,
         additionalRequirements: String
     ) {
         self.city = city
@@ -40,11 +36,8 @@ final class SearchPreferencesEntity {
         self.minBedrooms = minBedrooms
         self.minSurfaceArea = minSurfaceArea
         self.propertyTypesRaw = propertyTypesRaw
-        self.requiresGarage = requiresGarage
-        self.requiresAirConditioning = requiresAirConditioning
+        self.featureRequirementsRaw = featureRequirementsRaw
         self.petsRequiredRaw = petsRequiredRaw
-        self.prefersTerrace = prefersTerrace
-        self.prefersLongTerm = prefersLongTerm
         self.additionalRequirements = additionalRequirements
     }
 }

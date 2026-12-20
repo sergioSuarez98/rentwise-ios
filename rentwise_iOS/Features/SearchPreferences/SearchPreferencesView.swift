@@ -18,8 +18,7 @@ struct SearchPreferencesView: View {
             locationSection
             budgetAndSizeSection
             propertyTypeSection
-            mandatorySection
-            niceToHaveSection
+            featuresSection
             notesSection
         }
         .navigationTitle("screen_preferences_title")
@@ -88,26 +87,33 @@ struct SearchPreferencesView: View {
         }
     }
 
-    private var mandatorySection: some View {
+    /// One tri-state picker per feature: "imprescindible" gates the feed,
+    /// "me gusta" only influences the score, "da igual" ignores it.
+    private var featuresSection: some View {
         Section {
-            Toggle("preferences_field_garage", isOn: $viewModel.requiresGarage)
-            Toggle("preferences_field_airConditioning", isOn: $viewModel.requiresAirConditioning)
+            ForEach(FeatureRequirementKey.allCases, id: \.self) { key in
+                featurePicker(key: key)
+            }
             Picker("preferences_field_pets", selection: $viewModel.petsSelection) {
                 Text("preferences_pets_indifferent").tag(SearchPreferencesViewModel.PetsSelection.indifferent)
                 Text("preferences_pets_required").tag(SearchPreferencesViewModel.PetsSelection.required)
                 Text("preferences_pets_notRequired").tag(SearchPreferencesViewModel.PetsSelection.notRequired)
             }
         } header: {
-            Text("preferences_section_mandatory")
+            Text("preferences_section_features")
         } footer: {
-            Text("preferences_section_mandatory_footer")
+            Text("preferences_section_features_footer")
         }
     }
 
-    private var niceToHaveSection: some View {
-        Section("preferences_section_niceToHave") {
-            Toggle("preferences_field_terrace", isOn: $viewModel.prefersTerrace)
-            Toggle("preferences_field_longTerm", isOn: $viewModel.prefersLongTerm)
+    private func featurePicker(key: FeatureRequirementKey) -> some View {
+        Picker(key.localizedName, selection: Binding(
+            get: { viewModel.featureRequirements[key] ?? .indifferent },
+            set: { viewModel.setRequirement($0, for: key) }
+        )) {
+            Text("preferences_requirement_required").tag(FeatureRequirement.required)
+            Text("preferences_requirement_niceToHave").tag(FeatureRequirement.niceToHave)
+            Text("preferences_requirement_indifferent").tag(FeatureRequirement.indifferent)
         }
     }
 

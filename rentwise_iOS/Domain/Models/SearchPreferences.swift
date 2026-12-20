@@ -1,8 +1,12 @@
 import Foundation
 
-/// User's rental search criteria. Mandatory requirements and nice-to-have
-/// preferences are deliberately separated: mandatory requirements gate the
-/// deterministic filter; preferences only influence scoring.
+/// User's rental search criteria, expressed the way a person searches:
+/// hard numbers (budget, size), a location, and per-feature requirements
+/// that can be "imprescindible", "nice to have" or "don't care".
+///
+/// Required features gate the deterministic filter; nice-to-have features
+/// only influence the score. The AI analysis (Phase 5) consumes the same
+/// structure.
 struct SearchPreferences: Hashable {
     var city: String
     var preferredDistricts: [String]
@@ -11,19 +15,14 @@ struct SearchPreferences: Hashable {
     var minBedrooms: Int
     /// Minimum surface in m². `nil` means no minimum.
     var minSurfaceArea: Double?
+    /// Accepted property types. Empty means any type.
     var propertyTypes: Set<PropertyType>
-
-    // MARK: Mandatory requirements (must-have)
-
-    var requiresGarage: Bool
-    var requiresAirConditioning: Bool
+    /// Per-feature requirements. Missing keys mean "indifferent".
+    var featureRequirements: [FeatureRequirementKey: FeatureRequirement]
     /// Pets requirement. `nil` means the user does not care.
     var petsRequired: Bool?
-
-    // MARK: Nice-to-have preferences
-
-    var prefersTerrace: Bool
-    var prefersLongTerm: Bool
+    /// Free-text requirements (e.g. "reformado, cerca del metro").
+    /// The deterministic filter ignores it; the AI analysis reads it.
     var additionalRequirements: String
 
     init(
@@ -33,11 +32,8 @@ struct SearchPreferences: Hashable {
         minBedrooms: Int = 0,
         minSurfaceArea: Double? = nil,
         propertyTypes: Set<PropertyType> = [],
-        requiresGarage: Bool = false,
-        requiresAirConditioning: Bool = false,
+        featureRequirements: [FeatureRequirementKey: FeatureRequirement] = [:],
         petsRequired: Bool? = nil,
-        prefersTerrace: Bool = false,
-        prefersLongTerm: Bool = false,
         additionalRequirements: String = ""
     ) {
         self.city = city
@@ -46,12 +42,14 @@ struct SearchPreferences: Hashable {
         self.minBedrooms = minBedrooms
         self.minSurfaceArea = minSurfaceArea
         self.propertyTypes = propertyTypes
-        self.requiresGarage = requiresGarage
-        self.requiresAirConditioning = requiresAirConditioning
+        self.featureRequirements = featureRequirements
         self.petsRequired = petsRequired
-        self.prefersTerrace = prefersTerrace
-        self.prefersLongTerm = prefersLongTerm
         self.additionalRequirements = additionalRequirements
+    }
+
+    /// The requirement expressed for a feature; `nil`-safe lookup.
+    func requirement(for key: FeatureRequirementKey) -> FeatureRequirement {
+        featureRequirements[key] ?? .indifferent
     }
 
     /// Whether the preferences hold enough information to be useful.
@@ -62,11 +60,8 @@ struct SearchPreferences: Hashable {
             && minBedrooms == 0
             && minSurfaceArea == nil
             && propertyTypes.isEmpty
-            && !requiresGarage
-            && !requiresAirConditioning
+            && featureRequirements.values.allSatisfy { $0 == .indifferent }
             && petsRequired == nil
-            && !prefersTerrace
-            && !prefersLongTerm
             && additionalRequirements.isEmpty
     }
 }
