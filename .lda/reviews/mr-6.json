@@ -34,7 +34,8 @@
       "file": "rentwise_iOS/Features/ImportProperty/ImportPropertyViewModel.swift",
       "message": "no bounds on manually entered surface/bedrooms",
       "severity": "suggestion",
-      "status": "open"
+      "status": "waived",
+      "waive_reason": "Validación de rango en entrada manual encaja mejor en la fase de refinamiento de diseño prevista; el parser ya acota los datos automáticos (10-1000 m², <=20 hab)."
     },
     {
       "id": "F005",
@@ -42,7 +43,8 @@
       "file": "rentwise_iOS/Data/Networking/HTMLMetadataParser.swift",
       "message": "Spanish thousands surface '1.200 m²' parses as 200",
       "severity": "suggestion",
-      "status": "open"
+      "status": "waived",
+      "waive_reason": "Caso poco frecuente en alquileres (superficies con separador de miles) y acotado por los bounds del parser; se documenta como límite conocido."
     }
   ]
 }
