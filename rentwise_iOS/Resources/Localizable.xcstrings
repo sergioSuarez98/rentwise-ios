@@ -499,6 +499,23 @@
         }
       }
     },
+    "import_field_bedrooms" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bedrooms"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Habitaciones"
+          }
+        }
+      }
+    },
     "import_field_city" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -529,6 +546,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Renta mensual (€)"
+          }
+        }
+      }
+    },
+    "import_field_surface" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Surface (m²)"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Superficie (m²)"
           }
         }
       }

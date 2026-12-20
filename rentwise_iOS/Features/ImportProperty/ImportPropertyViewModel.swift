@@ -13,6 +13,8 @@ final class ImportPropertyViewModel {
     var titleText = ""
     var cityText = ""
     var rentText = ""
+    var surfaceAreaText = ""
+    var bedroomsText = ""
     private(set) var imageURL: URL?
     private(set) var isAnalyzing = false
     private(set) var errorMessage: String?
@@ -79,6 +81,12 @@ final class ImportPropertyViewModel {
             if let city = draft.city {
                 cityText = city
             }
+            if let surface = draft.surfaceArea {
+                surfaceAreaText = surface.formatted(.number.grouping(.never).precision(.fractionLength(0)))
+            }
+            if let bedrooms = draft.bedrooms {
+                bedroomsText = String(bedrooms)
+            }
             imageURL = draft.imageURL
         } catch {
             RWLog.debug(RWLog.app, "URL import failed for \(url): \(error)")
@@ -95,6 +103,8 @@ final class ImportPropertyViewModel {
             title: titleText.trimmingCharacters(in: .whitespaces),
             monthlyRent: parseRent() ?? 0,
             city: cityText.trimmingCharacters(in: .whitespaces),
+            surfaceArea: parseNumber(surfaceAreaText),
+            bedrooms: Int(bedroomsText.trimmingCharacters(in: .whitespaces)).flatMap { $0 >= 0 ? $0 : nil },
             source: .urlImport,
             originalURL: validatedURL(),
             imageURL: imageURL
@@ -126,6 +136,11 @@ final class ImportPropertyViewModel {
     }
 
     private func parseRent() -> Double? {
-        try? Double(rentText, format: .number)
+        parseNumber(rentText)
+    }
+
+    /// Locale-aware parse shared by rent and surface fields.
+    private func parseNumber(_ text: String) -> Double? {
+        try? Double(text, format: .number)
     }
 }

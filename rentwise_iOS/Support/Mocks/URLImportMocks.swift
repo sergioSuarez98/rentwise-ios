@@ -15,12 +15,8 @@ struct MockURLImportService: URLImportService {
         if let error {
             throw error
         }
-        return PropertyDraft(
-            title: draft.title,
-            monthlyRent: draft.monthlyRent,
-            city: draft.city,
-            imageURL: draft.imageURL,
-            originalURL: url
-        )
+        var result = draft
+        result.originalURL = url
+        return result
     }
 }

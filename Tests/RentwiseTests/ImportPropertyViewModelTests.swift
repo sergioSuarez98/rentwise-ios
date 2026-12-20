@@ -32,6 +32,40 @@ struct ImportPropertyViewModelTests {
         #expect(viewModel.rentText == "1250")
     }
 
+    @Test("analyze prefills surface and bedrooms from the draft")
+    func analyzePrefillsSurfaceAndBedrooms() async {
+        let viewModel = makeViewModel(importService: MockURLImportService(draft: PropertyDraft(
+            title: "Piso en Madrid",
+            monthlyRent: 1000,
+            city: "Madrid",
+            surfaceArea: 85,
+            bedrooms: 3
+        )))
+        viewModel.urlText = "https://www.example.com/inmueble/123"
+
+        await viewModel.analyzeURL()
+
+        #expect(viewModel.surfaceAreaText == "85")
+        #expect(viewModel.bedroomsText == "3")
+    }
+
+    @Test("save persists surface and bedrooms")
+    func savePersistsSurfaceAndBedrooms() throws {
+        let repository = InMemoryPropertyRepository()
+        let viewModel = makeViewModel(repository: repository)
+        viewModel.titleText = "Piso"
+        viewModel.cityText = "Madrid"
+        viewModel.rentText = "1000"
+        viewModel.surfaceAreaText = "62"
+        viewModel.bedroomsText = "2"
+
+        let id = viewModel.save()
+
+        let saved = try repository.fetch(id: id!)
+        #expect(saved?.surfaceArea == 62)
+        #expect(saved?.bedrooms == 2)
+    }
+
     @Test("analyze with invalid URL records an error and does not fetch")
     func analyzeInvalidURL() async {
         let viewModel = makeViewModel()

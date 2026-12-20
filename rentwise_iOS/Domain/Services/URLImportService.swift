@@ -7,6 +7,10 @@ struct PropertyDraft: Hashable {
     var title: String?
     var monthlyRent: Double?
     var city: String?
+    /// Surface in m², when the listing discloses it.
+    var surfaceArea: Double?
+    /// Number of bedrooms, when the listing discloses it.
+    var bedrooms: Int?
     var imageURL: URL?
     var originalURL: URL?
 
@@ -14,12 +18,16 @@ struct PropertyDraft: Hashable {
         title: String? = nil,
         monthlyRent: Double? = nil,
         city: String? = nil,
+        surfaceArea: Double? = nil,
+        bedrooms: Int? = nil,
         imageURL: URL? = nil,
         originalURL: URL? = nil
     ) {
         self.title = title
         self.monthlyRent = monthlyRent
         self.city = city
+        self.surfaceArea = surfaceArea
+        self.bedrooms = bedrooms
         self.imageURL = imageURL
         self.originalURL = originalURL
     }
