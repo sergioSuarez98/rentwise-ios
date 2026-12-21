@@ -6,7 +6,9 @@ import Foundation
 struct DashboardViewModelTests {
     private func makeViewModel(
         repository: InMemoryPropertyRepository,
-        preferences: SearchPreferences? = nil
+        preferences: SearchPreferences? = nil,
+        aiProvider: any AIProvider = MockAIProvider(),
+        keyValueStore: any KeyValueStore = InMemoryKeyValueStore()
     ) -> DashboardViewModel {
         let preferencesRepository = InMemorySearchPreferencesRepository()
         if let preferences {
@@ -14,7 +16,9 @@ struct DashboardViewModelTests {
         }
         return DashboardViewModel(
             repository: repository,
-            preferencesRepository: preferencesRepository
+            preferencesRepository: preferencesRepository,
+            aiProvider: aiProvider,
+            keyValueStore: keyValueStore
         )
     }
 
@@ -126,7 +130,12 @@ struct DashboardViewModelTests {
         let repository = InMemoryPropertyRepository()
         try repository.seed(DemoContent.properties)
         let preferencesRepository = InMemorySearchPreferencesRepository()
-        let viewModel = DashboardViewModel(repository: repository, preferencesRepository: preferencesRepository)
+        let viewModel = DashboardViewModel(
+            repository: repository,
+            preferencesRepository: preferencesRepository,
+            aiProvider: MockAIProvider(),
+            keyValueStore: InMemoryKeyValueStore()
+        )
         viewModel.load()
         #expect(!viewModel.hasPreferences)
 
@@ -135,6 +144,75 @@ struct DashboardViewModelTests {
 
         #expect(viewModel.hasPreferences)
         #expect(viewModel.cards.count < DemoContent.properties.count)
+    }
+
+    @Test("changing preferences triggers a rescoring pass that persists new scores")
+    func preferencesChangeTriggersRescoring() async throws {
+        let repository = InMemoryPropertyRepository()
+        var property = Property(title: "Piso", monthlyRent: 1000, city: "Madrid")
+        property.score = 10
+        try repository.seed([property])
+        let keyValueStore = InMemoryKeyValueStore()
+        let viewModel = makeViewModel(
+            repository: repository,
+            preferences: SearchPreferences(maxMonthlyRent: 1200),
+            aiProvider: StubAIProvider(analysis: AIAnalysis(score: 88, summary: "Encaja")),
+            keyValueStore: keyValueStore
+        )
+
+        viewModel.load()
+        // The rescore runs in a background task; yield until it lands.
+        await Task.yield()
+        try await Task.sleep(for: .milliseconds(50))
+
+        let rescored = try #require(try repository.fetch(id: property.id))
+        #expect(rescored.score == 88)
+        #expect(rescored.aiSummary == "Encaja")
+    }
+
+    @Test("a second load with unchanged preferences does not rescore again")
+    func unchangedPreferencesDoNotRescore() async throws {
+        let repository = InMemoryPropertyRepository()
+        var property = Property(title: "Piso", monthlyRent: 1000, city: "Madrid")
+        property.score = 10
+        try repository.seed([property])
+        let keyValueStore = InMemoryKeyValueStore()
+        let viewModel = makeViewModel(
+            repository: repository,
+            preferences: SearchPreferences(maxMonthlyRent: 1200),
+            aiProvider: StubAIProvider(analysis: AIAnalysis(score: 88, summary: "Encaja")),
+            keyValueStore: keyValueStore
+        )
+
+        viewModel.load()
+        await Task.yield()
+        try await Task.sleep(for: .milliseconds(50))
+        let first = try #require(try repository.fetch(id: property.id))
+
+        // Simulate the persisted marker: a reload must not touch the store
+        // again (same stable key already recorded).
+        viewModel.load()
+        await Task.yield()
+        try await Task.sleep(for: .milliseconds(50))
+        let second = try #require(try repository.fetch(id: property.id))
+
+        #expect(first.score == second.score)
+        #expect(first.updatedAt == second.updatedAt)
+    }
+
+    @Test("without preferences no rescoring is triggered (demo scores stay)")
+    func noPreferencesKeepsStoredScores() async throws {
+        let repository = InMemoryPropertyRepository()
+        try repository.seed(DemoContent.properties)
+        let viewModel = makeViewModel(repository: repository, aiProvider: StubAIProvider())
+
+        viewModel.load()
+        await Task.yield()
+        try await Task.sleep(for: .milliseconds(50))
+
+        // Demo stored scores survive: no preferences → nothing to score against.
+        let stored = try repository.fetchAll()
+        #expect(stored.allSatisfy { $0.aiSummary == nil })
     }
 
     @Test("card meta line joins bedrooms, surface and type")

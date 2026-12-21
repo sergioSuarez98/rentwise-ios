@@ -64,6 +64,7 @@ enum PropertyMapper {
             isFavorite: entity.isFavorite,
             status: status,
             score: entity.score,
+            aiSummary: entity.aiSummary,
             createdAt: entity.createdAt,
             updatedAt: entity.updatedAt
         )
@@ -97,6 +98,7 @@ enum PropertyMapper {
             isFavorite: model.isFavorite,
             statusRaw: model.status.rawValue,
             score: model.score,
+            aiSummary: model.aiSummary,
             createdAt: model.createdAt,
             updatedAt: model.updatedAt
         )

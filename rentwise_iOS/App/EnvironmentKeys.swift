@@ -9,4 +9,5 @@ extension EnvironmentValues {
     @Entry var propertyRepository: any PropertyRepository = InMemoryPropertyRepository()
     @Entry var searchPreferencesRepository: any SearchPreferencesRepository = InMemorySearchPreferencesRepository()
     @Entry var urlImportService: any URLImportService = MockURLImportService()
+    @Entry var aiProvider: any AIProvider = MockAIProvider()
 }

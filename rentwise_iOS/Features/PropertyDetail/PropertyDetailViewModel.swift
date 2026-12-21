@@ -21,6 +21,8 @@ struct PropertyDetailViewData: Hashable {
     let locationText: String
     let characteristics: [Characteristic]
     let matchChecks: [MatchCheck]
+    /// AI-written explanation of how the property fits the preferences.
+    let aiSummary: String?
     let notes: String?
     let originalURL: URL?
     let imageURL: URL?
@@ -122,9 +124,12 @@ final class PropertyDetailViewModel {
             ?? SearchPreferences()
         let match = MatchPropertiesUseCase().execute(properties: [property], preferences: preferences).first
         let checks = match?.checks.isEmpty == false ? match?.checks : nil
-        // Consistent with the feed: with preferences the displayed score is
-        // the deterministic fit; without them, the stored (AI) score.
-        let score = preferences.isEmpty ? property.score : match?.score
+        // Consistent with the feed: the stored score is the AI score,
+        // kept fresh against the current preferences by the feed's
+        // rescoring; the deterministic fit is the fallback when the
+        // property has not been scored yet.
+        let score = property.score ?? match?.score
+        let summary = property.aiSummary?.isEmpty == false ? property.aiSummary : nil
 
         return PropertyDetailViewData(
             title: property.title,
@@ -139,6 +144,7 @@ final class PropertyDetailViewModel {
                     state: check.state
                 )
             } ?? [],
+            aiSummary: summary,
             notes: property.notes?.isEmpty == false ? property.notes : nil,
             originalURL: property.originalURL,
             imageURL: property.imageURL,

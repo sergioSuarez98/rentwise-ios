@@ -6,11 +6,15 @@ import Foundation
 struct ImportPropertyViewModelTests {
     private func makeViewModel(
         repository: InMemoryPropertyRepository = InMemoryPropertyRepository(),
-        importService: any URLImportService = MockURLImportService()
+        importService: any URLImportService = MockURLImportService(),
+        aiProvider: any AIProvider = MockAIProvider(),
+        preferencesRepository: InMemorySearchPreferencesRepository = InMemorySearchPreferencesRepository()
     ) -> ImportPropertyViewModel {
         ImportPropertyViewModel(
             importService: importService,
+            aiProvider: aiProvider,
             repository: repository,
+            preferencesRepository: preferencesRepository,
             analytics: NoopAnalyticsService()
         )
     }
@@ -50,7 +54,7 @@ struct ImportPropertyViewModelTests {
     }
 
     @Test("save persists surface and bedrooms")
-    func savePersistsSurfaceAndBedrooms() throws {
+    func savePersistsSurfaceAndBedrooms() async throws {
         let repository = InMemoryPropertyRepository()
         let viewModel = makeViewModel(repository: repository)
         viewModel.titleText = "Piso"
@@ -59,7 +63,7 @@ struct ImportPropertyViewModelTests {
         viewModel.surfaceAreaText = "62"
         viewModel.bedroomsText = "2"
 
-        let id = viewModel.save()
+        let id = await viewModel.save()
 
         let saved = try repository.fetch(id: id!)
         #expect(saved?.surfaceArea == 62)
@@ -67,7 +71,7 @@ struct ImportPropertyViewModelTests {
     }
 
     @Test("parse accepts both decimal separators and Spanish thousands regardless of locale")
-    func parseIsLocaleTolerant() throws {
+    func parseIsLocaleTolerant() async throws {
         let repository = InMemoryPropertyRepository()
         let viewModel = makeViewModel(repository: repository)
         viewModel.titleText = "Piso"
@@ -76,13 +80,13 @@ struct ImportPropertyViewModelTests {
         // Dot as decimal separator (es-locale devices typing "62.5").
         viewModel.rentText = "1.250"
         viewModel.surfaceAreaText = "62.5"
-        var id = viewModel.save()
+        var id = await viewModel.save()
         #expect(try repository.fetch(id: id!)?.surfaceArea == 62.5)
         #expect(try repository.fetch(id: id!)?.monthlyRent == 1250)
 
         // Comma as decimal separator.
         viewModel.surfaceAreaText = "62,5"
-        id = viewModel.save()
+        id = await viewModel.save()
         #expect(try repository.fetch(id: id!)?.surfaceArea == 62.5)
     }
 
@@ -215,7 +219,7 @@ struct ImportPropertyViewModelTests {
     }
 
     @Test("save persists a urlImport property and returns its id")
-    func savePersistsProperty() throws {
+    func savePersistsProperty() async throws {
         let repository = InMemoryPropertyRepository()
         let viewModel = makeViewModel(repository: repository)
         viewModel.urlText = "https://www.example.com/inmueble/123"
@@ -223,7 +227,7 @@ struct ImportPropertyViewModelTests {
         viewModel.cityText = "Madrid"
         viewModel.rentText = "1250"
 
-        let propertyID = viewModel.save()
+        let propertyID = await viewModel.save()
 
         #expect(propertyID != nil)
         let stored = try repository.fetchAll().first
@@ -234,14 +238,14 @@ struct ImportPropertyViewModelTests {
     }
 
     @Test("save rejects unparseable rent")
-    func saveRejectsInvalidRent() {
+    func saveRejectsInvalidRent() async {
         let viewModel = makeViewModel()
         viewModel.titleText = "Piso"
         viewModel.cityText = "Madrid"
         viewModel.rentText = "not a number"
 
         #expect(viewModel.canSave == false)
-        #expect(viewModel.save() == nil)
+        #expect(await viewModel.save() == nil)
     }
 
     @Test("save persists the fetched image URL")
@@ -257,9 +261,122 @@ struct ImportPropertyViewModelTests {
 
         viewModel.urlTextChanged()
         await viewModel.analysisTask?.value
-        let propertyID = viewModel.save()
+        let propertyID = await viewModel.save()
 
         #expect(propertyID != nil)
         #expect(try repository.fetch(id: propertyID!)?.imageURL == URL(string: "https://img.example.com/foto.jpg"))
+    }
+
+    // MARK: - AI enrichment (Phase 5)
+
+    @Test("analysis enriches the draft with AI-detected features and saves them")
+    func analysisEnrichesAndSavesFeatures() async throws {
+        let repository = InMemoryPropertyRepository()
+        var enriched = PropertyDraft(title: "Piso en Chamberí", monthlyRent: 1250, city: "Madrid")
+        enriched.hasGarage = true
+        enriched.allowsPets = false
+        enriched.district = "Chamberí"
+        enriched.bathrooms = 2
+        let viewModel = makeViewModel(
+            repository: repository,
+            importService: MockURLImportService(draft: PropertyDraft(title: "Piso en Chamberí")),
+            aiProvider: StubAIProvider(enrichedDraft: enriched)
+        )
+        viewModel.urlText = "https://www.example.com/inmueble/123"
+
+        await viewModel.analyzeURL()
+
+        #expect(viewModel.detectedFeatures.contains { $0.key == .garage && $0.value == true })
+        #expect(viewModel.detectedFeatures.contains { $0.key == .longTerm } == false)
+
+        let propertyID = await viewModel.save()
+        let id = try #require(propertyID)
+        let saved = try #require(try repository.fetch(id: id))
+        #expect(saved.hasGarage == true)
+        #expect(saved.allowsPets == false)
+        #expect(saved.district == "Chamberí")
+        #expect(saved.bathrooms == 2)
+    }
+
+    @Test("enrichment failure keeps the parsed draft and never blocks saving")
+    func enrichmentFailureIsNonBlocking() async throws {
+        let repository = InMemoryPropertyRepository()
+        let viewModel = makeViewModel(
+            repository: repository,
+            importService: MockURLImportService(draft: PropertyDraft(
+                title: "Piso", monthlyRent: 1000, city: "Madrid"
+            )),
+            aiProvider: StubAIProvider(error: AIProviderError.invalidResponse)
+        )
+        viewModel.urlText = "https://www.example.com/inmueble/123"
+
+        await viewModel.analyzeURL()
+
+        #expect(viewModel.detectedFeatures.isEmpty)
+        #expect(viewModel.errorMessage == nil)
+        #expect(await viewModel.save() != nil)
+    }
+
+    @Test("save stores the AI score and summary against saved preferences")
+    func saveStoresAIAnalysis() async throws {
+        let repository = InMemoryPropertyRepository()
+        let preferencesRepository = InMemorySearchPreferencesRepository()
+        try preferencesRepository.save(SearchPreferences(maxMonthlyRent: 1200))
+        let viewModel = makeViewModel(
+            repository: repository,
+            aiProvider: StubAIProvider(analysis: AIAnalysis(score: 87, summary: "Encaja bien")),
+            preferencesRepository: preferencesRepository
+        )
+        viewModel.titleText = "Piso"
+        viewModel.cityText = "Madrid"
+        viewModel.rentText = "1000"
+
+        let propertyID = await viewModel.save()
+
+        let id = try #require(propertyID)
+        let saved = try #require(try repository.fetch(id: id))
+        #expect(saved.score == 87)
+        #expect(saved.aiSummary == "Encaja bien")
+    }
+
+    @Test("save with empty preferences stores no score")
+    func saveWithoutPreferencesStoresNoScore() async throws {
+        let repository = InMemoryPropertyRepository()
+        let viewModel = makeViewModel(
+            repository: repository,
+            aiProvider: StubAIProvider(analysis: AIAnalysis(score: 87, summary: "Encaja bien"))
+        )
+        viewModel.titleText = "Piso"
+        viewModel.cityText = "Madrid"
+        viewModel.rentText = "1000"
+
+        let propertyID = await viewModel.save()
+
+        let id = try #require(propertyID)
+        let saved = try #require(try repository.fetch(id: id))
+        #expect(saved.score == nil)
+        #expect(saved.aiSummary == nil)
+    }
+
+    @Test("save stores the deterministic score when the AI provider fails")
+    func saveFallsBackToDeterministicScore() async throws {
+        let repository = InMemoryPropertyRepository()
+        let preferencesRepository = InMemorySearchPreferencesRepository()
+        try preferencesRepository.save(SearchPreferences(maxMonthlyRent: 1200))
+        let viewModel = makeViewModel(
+            repository: repository,
+            aiProvider: StubAIProvider(error: AIProviderError.invalidResponse),
+            preferencesRepository: preferencesRepository
+        )
+        viewModel.titleText = "Piso"
+        viewModel.cityText = "Madrid"
+        viewModel.rentText = "1000"
+
+        let propertyID = await viewModel.save()
+
+        let id = try #require(propertyID)
+        let saved = try #require(try repository.fetch(id: id))
+        #expect(saved.score == 100) // rent met, only criterion
+        #expect(saved.aiSummary == nil)
     }
 }

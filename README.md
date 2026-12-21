@@ -2,7 +2,7 @@
 
 Native iOS (Swift/SwiftUI) AI rental discovery assistant for the Spanish rental market. Import listings, track them through a pipeline (new → contacted → visited → rented), and get an AI-assisted score against your search preferences.
 
-**Status:** Phase 3 of 9 (property feed, detail and URL import; deterministic filtering coming next).
+**Status:** Phase 5 of 9 (AI analysis: mock + Claude provider, import enrichment, persisted AI score and summary).
 
 ## Stack
 
@@ -48,10 +48,24 @@ Rollout: Phase 3 introduces `DashboardCoordinator`; Favorites gets one when its 
 
 - **Hard numbers, types, city and pets gate the feed**: a known value that violates them excludes the property (budget `≤ maxMonthlyRent`, `bedrooms ≥ minBedrooms`, surface, accepted types, case-insensitive city containment).
 - **Features are tri-state** (`FeatureRequirement`: required / niceToHave / indifferent) and the listing values are optional (`Bool?` = unknown/undisclosed). A **required** feature only gates on a known `false`; an unknown value never gates — it renders as "sin información" in the detail checklist. **Nice-to-have** features never gate; they only weigh the score. Preferred districts are also non-gating (score-only).
-- **Score**: `met = 1`, `unknown = 0.5`, `unmet = 0` per expressed criterion, normalized to 0–100. `nil` when no criterion applies. The feed shows this score when preferences exist and falls back to the stored (AI) score otherwise — the AI provider in Phase 5 replaces the engine behind the same `PropertyMatch` shape.
+- **Score**: `met = 1`, `unknown = 0.5`, `unmet = 0` per expressed criterion, normalized to 0–100. `nil` when no criterion applies. The deterministic engine computes the **gate and the checklist**; the displayed **score is the AI score** (see below), with the deterministic fit as fallback while a property has not been scored.
 - The feed offers a segmented toggle "Encajan (n) / Todos"; the empty adjusted state links straight to the Preferences tab.
 
-Schema note: Phase 4 changed the SwiftData models (`PropertyEntity` feature columns became tri-state raw strings, `SearchPreferencesEntity` gained `featureRequirementsRaw`). There is no migration — pre-Phase-4 local stores are discarded (delete the app or its store); the DEBUG demo dataset re-seeds automatically.
+### AI analysis: swappable provider, mock by default
+
+The AI layer is one protocol, `AIProvider` (Domain), with two capabilities: `analyze` (fit score 0–100 + brief natural-language summary of what matches and what does not) and `enrich` (fills the tri-state fields the HTML parser cannot extract: features, pets, district, bathrooms, type). The composition root picks the implementation from `AIProviderType`:
+
+- **`mock` (default)** — `MockAIProvider`: scoring delegates to the deterministic engine and the summary is built from localized templates; enrichment applies Spanish keyword heuristics over the listing text. No network, no keys, fully demoable.
+- **`claude_haiku`** — `ClaudeAIProvider`: Anthropic Messages API (Claude Haiku, model from `AI_MODEL`) with structured outputs (`output_config.format` + JSON schema) and prompt caching of the instructions+preferences block. Requires `AI_API_KEY` in the gitignored `Secrets.xcconfig` (see `Secrets.xcconfig.example`). Without a key the app logs loudly and falls back to the mock.
+
+Behavior:
+
+- **Import**: after the URL fetch, the AI enriches the draft; detected features surface in the import form and are saved with the property. On save, the property is analyzed against the saved preferences and `score` + `aiSummary` are persisted. A failed fetch, enrichment or analysis never blocks saving (deterministic fallback, no summary).
+- **Rescoring**: the feed stores the stable key of the preferences the scores were computed against (`scored_preferences_stable_key`); when they diverge, it re-scores every property in the background and persists the results. Stored scores stay visible until the new ones land.
+- **Hard gates stay local**: budget, bedrooms, surface, type, city and required features gate the feed deterministically — the AI refines the score, the summary and the formerly-unknown checks, never the gate.
+- **Tests never call the API**: the Claude adapter is tested through a stubbed `URLProtocol` transport.
+
+Schema note: Phase 4 changed the SwiftData models (`PropertyEntity` feature columns became tri-state raw strings, `SearchPreferencesEntity` gained `featureRequirementsRaw`); Phase 5 added `aiSummary` to `PropertyEntity`. Adding the optional attribute is a lightweight migration; earlier (pre-Phase-4) stores are still discarded — delete the app or its store, the DEBUG demo dataset re-seeds automatically.
 
 ## Conventions
 

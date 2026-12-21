@@ -1,7 +1,8 @@
 import Foundation
 
 /// View model for the URL import sheet: fetches best-effort metadata,
-/// prefills the editable form and saves the new property.
+/// enriches it through the AI provider, prefills the editable form and
+/// saves the new property.
 ///
 /// Analysis runs automatically (debounced) when a valid URL is pasted, and
 /// can also be triggered manually. A failed fetch never blocks saving: the
@@ -35,7 +36,19 @@ final class ImportPropertyViewModel {
     private var isApplyingDraft = false
     private(set) var imageURL: URL?
     private(set) var isAnalyzing = false
+    /// `true` while the save (which includes the AI analysis) is running.
+    private(set) var isSaving = false
     private(set) var errorMessage: String?
+
+    /// The enriched draft from the last successful analysis. Its AI-detected
+    /// fields (features, pets, district…) have no form fields; they are
+    /// persisted as-is on save and surfaced in the feature list.
+    private(set) var analyzedDraft: PropertyDraft?
+
+    /// Features detected by the AI enrichment, in stable display order.
+    /// Only disclosed values are listed; unknowns stay out of the form and
+    /// render as "sin información" in the detail checklist.
+    private(set) var detectedFeatures: [(key: FeatureRequirementKey, value: Bool)] = []
 
     /// Debounce before auto-analysis runs after the URL changes.
     /// Internal so tests can shorten it.
@@ -43,16 +56,22 @@ final class ImportPropertyViewModel {
     private(set) var analysisTask: Task<Void, Never>?
 
     private let importService: any URLImportService
+    private let aiProvider: any AIProvider
     private let repository: any PropertyRepository
+    private let preferencesRepository: any SearchPreferencesRepository
     private let analytics: any AnalyticsService
 
     init(
         importService: any URLImportService,
+        aiProvider: any AIProvider,
         repository: any PropertyRepository,
+        preferencesRepository: any SearchPreferencesRepository,
         analytics: any AnalyticsService
     ) {
         self.importService = importService
+        self.aiProvider = aiProvider
         self.repository = repository
+        self.preferencesRepository = preferencesRepository
         self.analytics = analytics
     }
 
@@ -78,8 +97,9 @@ final class ImportPropertyViewModel {
         }
     }
 
-    /// Best-effort fetch of the listing metadata. On failure the error is
-    /// surfaced inline and the user keeps editing manually.
+    /// Best-effort fetch of the listing metadata plus AI enrichment. On
+    /// failure the error is surfaced inline and the user keeps editing
+    /// manually.
     func analyzeURL() async {
         guard let url = validatedURL() else {
             errorMessage = String(localized: "import_error_invalidURL")
@@ -87,10 +107,12 @@ final class ImportPropertyViewModel {
         }
         isAnalyzing = true
         errorMessage = nil
+        detectedFeatures = []
         defer { isAnalyzing = false }
         do {
             let draft = try await importService.fetchDraft(from: url)
-            applyDraft(draft)
+            let enriched = await enrich(draft)
+            applyDraft(enriched)
         } catch {
             RWLog.debug(RWLog.app, "URL import failed for \(url): \(error)")
             errorMessage = String(localized: "import_fetch_failed")
@@ -100,18 +122,46 @@ final class ImportPropertyViewModel {
     /// Persists the property and returns its id, or nil on failure. The
     /// save button is disabled unless `canSave`, so this only guards
     /// against races.
-    func save() -> UUID? {
-        guard canSave else { return nil }
-        let property = Property(
+    ///
+    /// Before saving, the property is analyzed against the user's
+    /// preferences (score + AI summary). A failed analysis never blocks the
+    /// save: the property lands with the deterministic score and no summary.
+    func save() async -> UUID? {
+        guard canSave, !isSaving else { return nil }
+        isSaving = true
+        defer { isSaving = false }
+
+        var property = Property(
             title: titleText.trimmingCharacters(in: .whitespaces),
             monthlyRent: parseRent() ?? 0,
             city: cityText.trimmingCharacters(in: .whitespaces),
+            district: analyzedDraft?.district,
             surfaceArea: parseNumber(surfaceAreaText),
             bedrooms: Int(bedroomsText.trimmingCharacters(in: .whitespaces)).flatMap { $0 >= 0 ? $0 : nil },
+            bathrooms: analyzedDraft?.bathrooms,
+            propertyType: analyzedDraft?.propertyType ?? .apartment,
+            hasGarage: analyzedDraft?.hasGarage,
+            hasTerrace: analyzedDraft?.hasTerrace,
+            hasAirConditioning: analyzedDraft?.hasAirConditioning,
+            hasElevator: analyzedDraft?.hasElevator,
+            hasStorageRoom: analyzedDraft?.hasStorageRoom,
+            isFurnished: analyzedDraft?.isFurnished,
+            isRenovated: analyzedDraft?.isRenovated,
+            allowsPets: analyzedDraft?.allowsPets,
+            isLongTermRental: analyzedDraft?.isLongTermRental,
             source: .urlImport,
             originalURL: validatedURL(),
             imageURL: imageURL
         )
+
+        let preferences = (try? LoadSearchPreferencesUseCase(repository: preferencesRepository).execute())
+            ?? SearchPreferences()
+        if let analysis = await AnalyzePropertyUseCase(provider: aiProvider)
+            .execute(property: property, preferences: preferences) {
+            property.score = analysis.score
+            property.aiSummary = analysis.summary
+        }
+
         do {
             try SavePropertyUseCase(repository: repository).execute(property)
             analytics.track(AnalyticsEvent("property_imported", parameters: [
@@ -126,6 +176,27 @@ final class ImportPropertyViewModel {
     }
 
     // MARK: - Private
+
+    /// Runs the AI enrichment over the fetched draft. Best-effort: on
+    /// provider failure the parsed draft is used as-is (the user keeps the
+    /// deterministic fields and can fill the rest manually).
+    private func enrich(_ draft: PropertyDraft) async -> PropertyDraft {
+        do {
+            let enriched = try await aiProvider.enrich(draft, pageText: draft.pageText)
+            recordDetectedFeatures(from: enriched)
+            return enriched
+        } catch {
+            RWLog.debug(RWLog.ai, "AI enrichment failed, using the parsed draft as-is: \(error)")
+            return draft
+        }
+    }
+
+    private func recordDetectedFeatures(from draft: PropertyDraft) {
+        detectedFeatures = FeatureRequirementKey.allCases.compactMap { key in
+            guard let value = draft.value(for: key) else { return nil }
+            return (key, value)
+        }
+    }
 
     /// Applies a fetched draft to the form without clobbering fields the
     /// user has already edited by hand (F002).
@@ -150,6 +221,7 @@ final class ImportPropertyViewModel {
             bedroomsText = String(bedrooms)
         }
         imageURL = draft.imageURL
+        analyzedDraft = draft
     }
 
     private func recordEdit(_ field: Field, oldValue: String, newValue: String) {

@@ -179,6 +179,39 @@ enum HTMLMetadataParser {
         value >= 10 && value <= 1000
     }
 
+    // MARK: - Visible text (AI enrichment input)
+
+    /// Strips scripts, styles, comments and tags, decodes entities and
+    /// collapses whitespace, returning the visible text of the page capped
+    /// to `limit` characters. This is the input the AI provider analyzes
+    /// for enrichment — raw HTML would waste tokens on markup.
+    static func visibleText(html: String, limit: Int = 8000) -> String {
+        var text = html
+        for pattern in [
+            "<script\\b[^>]*>[\\s\\S]*?</script>",
+            "<style\\b[^>]*>[\\s\\S]*?</style>",
+            "<!--[\\s\\S]*?-->",
+            "<(head|nav|footer)\\b[^>]*>[\\s\\S]*?</\\1>",
+        ] {
+            text = replacingMatches(of: pattern, in: text, with: " ")
+        }
+        text = replacingMatches(of: "<[^>]+>", in: text, with: " ")
+        text = decodeEntities(text)
+        let collapsed = text
+            .components(separatedBy: .whitespacesAndNewlines)
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
+        return String(collapsed.prefix(limit))
+    }
+
+    private static func replacingMatches(of pattern: String, in text: String, with replacement: String) -> String {
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else {
+            return text
+        }
+        let range = NSRange(text.startIndex..., in: text)
+        return regex.stringByReplacingMatches(in: text, options: [], range: range, withTemplate: replacement)
+    }
+
     // MARK: - Generic extraction
 
     private static func extractMetaProperty(_ html: String, _ property: String) -> String? {
